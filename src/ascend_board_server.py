@@ -58,6 +58,7 @@ care_initialization_failed = False
 care_worker = None
 care_audio_player = None
 care_last_poll = 0.0
+routine_sampler = None
 continuous_store = None
 continuous_recorder = None
 continuous_cleanup = None
@@ -74,6 +75,41 @@ shutdown_started = False
 UDP_PORT = 8888
 udp_socket = None
 phone_addr = None
+
+
+def start_routine_sampling():
+    global routine_sampler
+    try:
+        from routine_sampling import sampler_from_env
+        routine_sampler = sampler_from_env()
+    except Exception as exc:
+        routine_sampler = None
+        print(f'[Routine] init_failed code={type(exc).__name__}')
+
+
+def observe_routine_frame(alerts, frame_shape, monotonic_at):
+    if routine_sampler is not None:
+        try:
+            routine_sampler.observe(alerts, frame_shape, monotonic_at=monotonic_at)
+        except Exception as exc:
+            print(f'[Routine] observation_failed code={type(exc).__name__}')
+
+
+def stop_routine_sampling():
+    if routine_sampler is not None:
+        try:
+            routine_sampler.close()
+        except Exception as exc:
+            print(f'[Routine] close_failed code={type(exc).__name__}')
+
+
+def routine_sampling_status():
+    if routine_sampler is None:
+        return {'enabled': False}
+    try:
+        return {'enabled': True, **routine_sampler.snapshot()}
+    except Exception:
+        return {'enabled': True, 'failed': True}
 
 
 def dispatch_care_detection(runtime, alerts, new_events):
@@ -813,6 +849,7 @@ async def api_stats():
         "face_label":      s.get("face_label"),   # 向后兼容
         "face_score":      s.get("face_score"),   # 向后兼容
         "faces":           s.get("faces", []),    # 多人人脸数组
+        "routine_sampling": routine_sampling_status(),
         "care": care_display_snapshot(care_runtime, s.get("faces", []), care_audio_player is not None,
                                       initialization_failed=care_initialization_failed),
     })
@@ -1083,6 +1120,8 @@ def run_system():
         care_initialization_failed = True
         care_runtime = None
 
+    start_routine_sampling()
+
     global care_audio_player
     care_audio_player = None
     audio_directory = os.environ.get('AI_GUARDIAN_CARE_AUDIO_DIR')
@@ -1206,6 +1245,7 @@ def run_system():
                     if not detector.last_frame_inferred:
                         poll_care_without_observation(care_runtime)
                         continue
+                    observe_routine_frame(alerts, frame.shape, detector.last_successful_inference_at)
                     # Submit the ANNOTATED frame (inference ran on it): clips keep the
                     # boxes, skeleton and status text so playback shows why an event
                     # fired. Throttled raw frames must NOT enter the ring buffer.
@@ -1337,6 +1377,7 @@ def run_system():
     @app.on_event("shutdown")
     async def shutdown_event():
         global mic_broadcast_handle
+        stop_routine_sampling()
         if care_audio_player is not None:
             care_audio_player.close()
         if care_worker is not None:
