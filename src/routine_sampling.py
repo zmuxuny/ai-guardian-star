@@ -80,6 +80,9 @@ class RoutineSampler:
         self.target = config.get('target_face_label', '')
         if not isinstance(self.target, str) or not self.target.startswith('known:') or not self.target[6:].strip():
             raise ValueError('registered target_face_label required')
+        self.identity_policy = config.get('identity_policy', 'face')
+        if self.identity_policy not in ('face', 'single_person'):
+            raise ValueError('identity_policy must be face or explicit single_person trial')
         self.interval = config.get('interval_seconds', 10)
         if type(self.interval) is not int or self.interval not in (1, 2, 5, 10, 15, 30, 60):
             raise ValueError('interval_seconds must be an integer divisor of 60, at most 60')
@@ -101,6 +104,8 @@ class RoutineSampler:
                 raise ValueError('invalid zone rectangle')
         signature = {'target': self.target, 'zones': self.zones, 'validated': self.validated,
                      'interval': self.interval, 'pose_algorithm': 1}
+        if self.identity_policy != 'face':
+            signature['identity_policy'] = self.identity_policy
         self.signature = hashlib.sha256(json.dumps(signature, sort_keys=True).encode()).hexdigest()
         self.output = Path(config['csv_path']).expanduser() if config.get('csv_path') else None
         if self.output and (not self.output.is_absolute() or self.output.resolve() == self.path.resolve()):
@@ -131,7 +136,7 @@ class RoutineSampler:
             quality = 'stale'
         elif len(alerts) != 1:
             quality = 'no_person' if not alerts else 'multiple_people'
-        elif alerts[0].get('face_label') != self.target:
+        elif self.identity_policy == 'face' and alerts[0].get('face_label') != self.target:
             quality = 'identity_unknown'
         else:
             zone = _zone(alerts[0], frame_shape, self.zones)
@@ -252,7 +257,8 @@ class RoutineSampler:
     def snapshot(self):
         with self._lock:
             return {**self._counts, 'running': bool(self._thread and self._thread.is_alive()),
-                    'validated_states': list(self.validated), 'interval_seconds': self.interval}
+                    'validated_states': list(self.validated), 'interval_seconds': self.interval,
+                    'identity_policy': self.identity_policy}
 
 
 def export_csv(database, output, start=None, end=None):

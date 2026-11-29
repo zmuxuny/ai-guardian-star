@@ -106,6 +106,31 @@ class SamplingTests(unittest.TestCase):
         self.record(sampler, [self.alert('lying')])
         self.assertEqual(sampler.snapshot()['last_quality'], 'pose_unvalidated')
 
+    def test_explicit_single_person_trial_ignores_face_but_keeps_scene_and_pose_gates(self):
+        sampler = self.sampler(identity_policy='single_person')
+        self.record(sampler, [self.alert(face_label='pending')])
+        self.assertEqual(sampler.snapshot()['last_quality'], 'ok')
+        self.wall += 10; self.mono += 10
+        self.record(sampler, [self.alert(face_label='stranger')])
+        self.assertEqual(sampler.snapshot()['last_quality'], 'ok')
+        self.wall += 10; self.mono += 10
+        self.record(sampler, [])
+        self.assertEqual(sampler.snapshot()['last_quality'], 'no_person')
+        self.wall += 10; self.mono += 10
+        self.record(sampler, [self.alert(),self.alert()])
+        self.assertEqual(sampler.snapshot()['last_quality'], 'multiple_people')
+        self.wall += 10; self.mono += 10
+        self.record(sampler, [self.alert(face_label='pending', kpts=[])])
+        self.assertEqual(sampler.snapshot()['last_quality'], 'pose_unknown')
+        self.assertEqual(sampler.snapshot()['identity_policy'], 'single_person')
+
+    def test_identity_policy_is_explicit_and_changes_database_scope(self):
+        with self.assertRaises(ValueError):
+            self.sampler(identity_policy='automatic')
+        self.record(self.sampler())
+        with self.assertRaisesRegex(ValueError, 'configuration'):
+            self.sampler(identity_policy='single_person').record_once()
+
     def test_horizontal_extended_legs_are_not_standing(self):
         points = pose('sitting')
         for knee,ankle in ((13,15), (14,16)):
