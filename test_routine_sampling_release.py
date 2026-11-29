@@ -1,10 +1,18 @@
 import ast
 from pathlib import Path
 import unittest
-from tools.routine_sampling_release import patch_server
+from tools.routine_sampling_release import patch_server, patch_detector
 
 
 class ReleaseTests(unittest.TestCase):
+    def test_detector_patch_binds_timestamp_to_the_consumed_camera_frame(self):
+        current = Path(__file__).parent.joinpath('src/ascend_main_other.py').read_text(encoding='utf-8')
+        original = '\n'.join(line for line in current.split('\n')
+                             if 'self.latest_frame_captured_at =' not in line and 'self.last_inferred_frame_at =' not in line)
+        patched = patch_detector(original)
+        self.assertEqual(patched, current)
+        with self.assertRaises(ValueError):
+            patch_detector(patched)
     def test_patch_preserves_every_existing_statement_and_handles_deployed_signature(self):
         hooks = Path(__file__).parent.joinpath('src/ascend_board_server.py').read_text(encoding='utf-8')
         # Build a pre-hook variant without depending on shallow CI Git history.

@@ -78,12 +78,14 @@ phone_addr = None
 
 
 def start_routine_sampling():
-    global routine_sampler
+    global routine_sampler, routine_initialization_failed
+    routine_initialization_failed = False
     try:
         from routine_sampling import sampler_from_env
         routine_sampler = sampler_from_env()
     except Exception as exc:
         routine_sampler = None
+        routine_initialization_failed = True
         print(f'[Routine] init_failed code={type(exc).__name__}')
 
 
@@ -105,6 +107,8 @@ def stop_routine_sampling():
 
 def routine_sampling_status():
     if routine_sampler is None:
+        if globals().get('routine_initialization_failed', False):
+            return {'enabled': False, 'failed': True}
         return {'enabled': False}
     try:
         return {'enabled': True, **routine_sampler.snapshot()}
@@ -1245,7 +1249,7 @@ def run_system():
                     if not detector.last_frame_inferred:
                         poll_care_without_observation(care_runtime)
                         continue
-                    observe_routine_frame(alerts, frame.shape, detector.last_successful_inference_at)
+                    observe_routine_frame(alerts, frame.shape, detector.last_inferred_frame_at)
                     # Submit the ANNOTATED frame (inference ran on it): clips keep the
                     # boxes, skeleton and status text so playback shows why an event
                     # fired. Throttled raw frames must NOT enter the ring buffer.

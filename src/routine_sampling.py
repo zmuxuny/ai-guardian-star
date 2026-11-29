@@ -29,12 +29,12 @@ def classify_pose(alert):
     if any(alert.get(k) for k in ('fall_raw', 'fall_structure', 'fall_motion')) or 'FALL' in alert.get('status', ''):
         return 'unknown'
     points = alert.get('kpts', [])
-    if len(points) != 17:
+    if not hasattr(points, '__len__') or len(points) != 17:
         return 'unknown'
     sides = []
     for indices in ((5, 11, 13, 15), (6, 12, 14, 16)):
         chain = [points[i] for i in indices]
-        if any(len(p) != 3 or not _finite(p) or p[2] < .5 for p in chain):
+        if any(not hasattr(p, '__len__') or len(p) != 3 or not _finite(p) or not .5 <= p[2] <= 1 for p in chain):
             return 'unknown'
         shoulder, hip, knee, ankle = chain
         torso = [hip[i]-shoulder[i] for i in (0, 1)]
@@ -45,9 +45,13 @@ def classify_pose(alert):
             return 'unknown'
         angle = math.degrees(math.acos(max(-1, min(1, sum(a*b for a,b in zip(thigh,shin))/(lengths[1]*lengths[2])))))
         vertical = torso[1] > 0 and abs(torso[0]) <= .6*torso[1]
-        if abs(torso[0]) >= 2*abs(torso[1]) and angle >= 150:
+        if (abs(torso[0]) >= 2*abs(torso[1]) and angle >= 150
+                and abs(thigh[0]) >= 2*abs(thigh[1]) and abs(shin[0]) >= 2*abs(shin[1])
+                and torso[0] * (knee[0]-hip[0]) > 0):
             sides.append('lying')
-        elif vertical and angle >= 155:
+        elif (vertical and angle >= 155 and knee[1] > hip[1] and ankle[1] > knee[1]
+              and abs(knee[0]-hip[0]) <= .6*(knee[1]-hip[1])
+              and abs(ankle[0]-knee[0]) <= .6*(ankle[1]-knee[1])):
             sides.append('standing')
         elif vertical and 65 <= angle <= 120 and abs(thigh[0]) >= abs(thigh[1]):
             sides.append('sitting')
@@ -82,9 +86,11 @@ class RoutineSampler:
         self.retention = config.get('retention_days', 7)
         if type(self.retention) is not int or not 1 <= self.retention <= 90:
             raise ValueError('retention_days must be between 1 and 90')
-        self.validated = config.get('pose_validated', False)
-        if type(self.validated) is not bool:
-            raise ValueError('pose_validated must be boolean')
+        self.validated = config.get('validated_states', [])
+        if (not isinstance(self.validated, list) or any(s not in STATES for s in self.validated)
+                or len(set(self.validated)) != len(self.validated) or 'pose_validated' in config):
+            raise ValueError('validated_states must list individually accepted states')
+        self.validated = tuple(self.validated)
         self.zones = json.loads(json.dumps(config.get('zones', {})))
         if not isinstance(self.zones, dict) or len(self.zones) > 15:
             raise ValueError('invalid zones')
@@ -102,12 +108,22 @@ class RoutineSampler:
         self.wall, self.monotonic = wall_clock, monotonic
         self._lock = threading.Lock()
         self._latest = None
-        self._last_clock = None
+        self._clock_anchor = (self.wall(), self.monotonic())
         self._stop = threading.Event()
         self._thread = None
-        self._counts = {'written': 0, 'write_errors': 0, 'export_errors': 0, 'last_quality': 'no_frame'}
+        self._counts = {'written': 0, 'write_errors': 0, 'export_errors': 0,
+                        'last_quality': 'no_frame', 'storage_ready': False}
 
     def observe(self, alerts, frame_shape, *, monotonic_at):
+        try:
+            self._observe(alerts, frame_shape, monotonic_at=monotonic_at)
+        except Exception:
+            # A malformed NEW frame must invalidate the previous valid snapshot.
+            at = self.monotonic()
+            with self._lock:
+                self._latest = (at, self.wall(), at, 'unknown', 'unknown', 'invalid_observation')
+
+    def _observe(self, alerts, frame_shape, *, monotonic_at):
         # Reduce immediately: never retain image, face label, coordinates or tracker ID.
         at = self.monotonic()
         quality, zone, state = 'ok', 'unknown', 'unknown'
@@ -119,12 +135,19 @@ class RoutineSampler:
             quality = 'identity_unknown'
         else:
             zone = _zone(alerts[0], frame_shape, self.zones)
-            state = classify_pose(alerts[0])
+            try:
+                state = classify_pose(alerts[0])
+                points = alerts[0].get('kpts')
+                if state != 'unknown' and any(not (0 <= p[0] <= frame_shape[1] and 0 <= p[1] <= frame_shape[0])
+                                              for p in points if p[2] >= .5):
+                    state = 'unknown'
+            except (TypeError, ValueError, IndexError, OverflowError):
+                state = 'unknown'
             if zone == 'unknown':
                 quality = 'zone_unknown'
             elif state == 'unknown':
                 quality = 'pose_unknown'
-            elif not self.validated:
+            elif state not in self.validated:
                 quality = 'pose_unvalidated'
         with self._lock:
             self._latest = (at, self.wall(), monotonic_at, zone, state, quality)
@@ -169,11 +192,13 @@ class RoutineSampler:
                 quality = 'stale'
         if wall-slot > 1:
             quality = 'late_sample'
-        if self._last_clock:
-            previous_wall, previous_mono = self._last_clock
-            if abs((wall-previous_wall)-(mono-previous_mono)) > 2:
-                quality = 'clock_jump'
-        self._last_clock = wall, mono
+        anchor_wall, anchor_mono = self._clock_anchor
+        expected_wall = anchor_wall + mono - anchor_mono
+        quarantined = abs(wall-expected_wall) > 2
+        if quarantined:
+            quality = 'clock_jump'
+            # Use the anchored audit timeline, never a bogus future retention cutoff.
+            slot = int(expected_wall//self.interval)*self.interval
         try:
             connection = self._connect()
             try:
@@ -181,17 +206,20 @@ class RoutineSampler:
                     cursor = connection.execute('INSERT OR IGNORE INTO samples VALUES (?,?,?,?,?,?,?)',
                                                 (slot, wall, observed, age, zone, state, quality))
                     written = cursor.rowcount
-                    connection.execute('DELETE FROM samples WHERE timestamp < ?', (wall-self.retention*86400,))
+                    if not quarantined:
+                        connection.execute('DELETE FROM samples WHERE timestamp < ?', (wall-self.retention*86400,))
             finally:
                 connection.close()
         except (OSError, sqlite3.Error):
             with self._lock:
                 self._counts['write_errors'] += 1
+                self._counts['storage_ready'] = False
             return False
         with self._lock:
             self._counts['written'] += written
             self._counts['last_quality'] = quality
-        if self.output and slot % 300 == 0:
+            self._counts['storage_ready'] = True
+        if self.output and slot % 300 == 0 and not quarantined:
             try:
                 export_csv(self.path, self.output)
             except (OSError, sqlite3.Error, ValueError):
@@ -213,8 +241,6 @@ class RoutineSampler:
     def start(self):
         if self._thread is not None:
             raise RuntimeError('sampler already started')
-        # Validate store binding before any detection callback can use the worker.
-        self._connect().close()
         self._thread = threading.Thread(target=self._run, name='routine-samples', daemon=True)
         self._thread.start()
 
@@ -226,14 +252,16 @@ class RoutineSampler:
     def snapshot(self):
         with self._lock:
             return {**self._counts, 'running': bool(self._thread and self._thread.is_alive()),
-                    'pose_validated': self.validated, 'interval_seconds': self.interval}
+                    'validated_states': list(self.validated), 'interval_seconds': self.interval}
 
 
 def export_csv(database, output, start=None, end=None):
     """Atomically export valid five-minute snapshots; holes stay holes."""
+    if Path(output).is_symlink():
+        raise ValueError('CSV symlinks are not supported')
     database, output = Path(database).resolve(), Path(output).resolve()
-    if database == output:
-        raise ValueError('CSV must not replace database')
+    if database == output or output.suffix != '.csv':
+        raise ValueError('CSV must have .csv extension and not replace database')
     lower = float('-inf') if start is None else start.timestamp()
     upper = float('inf') if end is None else end.timestamp()
     if any(v is not None and v.utcoffset() is None for v in (start, end)) or lower >= upper:
@@ -244,11 +272,26 @@ def export_csv(database, output, start=None, end=None):
     try:
         with connection:
             total = connection.execute('SELECT count(*) FROM samples WHERE timestamp >= ? AND timestamp < ?', (lower,upper)).fetchone()[0]
-            if total > 800000:
+            if total > 8000000:
                 raise ValueError('export exceeds bounded sample budget')
             rows = connection.execute("SELECT timestamp,zone,state FROM samples WHERE timestamp >= ? AND timestamp < ? "
                                       "AND timestamp % 300 = 0 AND quality='ok' ORDER BY timestamp", (lower,upper))
             output.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+            owner = output.with_name('.'+output.name+'.routine-owner.json')
+            binding = {'database': str(database),
+                       'configuration': connection.execute('SELECT signature FROM metadata').fetchone()[0]}
+            if owner.exists():
+                if owner.is_symlink() or json.loads(owner.read_text(encoding='utf-8')) != binding:
+                    raise ValueError('CSV ownership mismatch')
+            else:
+                if output.exists():
+                    raise ValueError('existing file is not an owned routine CSV')
+                # Exclusive creation prevents concurrent datasets claiming the same path.
+                descriptor = os.open(owner, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                with os.fdopen(descriptor, 'w', encoding='utf-8') as owner_stream:
+                    json.dump(binding, owner_stream, sort_keys=True)
+                    owner_stream.flush()
+                    os.fsync(owner_stream.fileno())
             with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', newline='', dir=output.parent,
                                              prefix='.'+output.name, suffix='.tmp', delete=False) as stream:
                 temporary = Path(stream.name)
@@ -277,5 +320,7 @@ def sampler_from_env(environ=None):
     if not path:
         return None
     sampler = RoutineSampler(json.loads(Path(path).read_text(encoding='utf-8')))
+    if sampler.output and sampler.output.resolve() == Path(path).resolve():
+        raise ValueError('CSV must not replace configuration')
     sampler.start()
     return sampler

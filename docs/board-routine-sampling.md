@@ -12,26 +12,26 @@
   "target_face_label": "known:replace-me",
   "interval_seconds": 10,
   "retention_days": 7,
-  "pose_validated": false,
+  "validated_states": [],
   "zones": {"living_room": [0.0, 0.0, 1.0, 1.0]}
 }
 ```
 
 客厅整幅画面映射仅适用于现场确认整个有效画面都属于该区域的配置。矩形是相对画面宽高的归一化坐标，以人体框底边中点映射；超出画面、无匹配或多个匹配记未知。视角、摄像头位置或场景变化后重新标定，不能继续沿用旧区域。
 
-`target_face_label` 必须明确绑定一位已登记人员；多人、未知身份和无人不写成正常目标人作息。现有 `is_sitting` 基于静止框计时，不是真实坐姿，本实现不使用它。姿态依据双侧肩髋膝踝关键点可见性与几何关系保守判断，跌倒证据优先转未知。该几何启发式尚须真人验收；`pose_validated=false` 时只留原始技术记录，不导出为规则证据。现场确认坐姿与站姿后开启此开关属于后续验收动作，躺姿需单独测试。
+`target_face_label` 必须明确绑定一位已登记人员；多人、未知身份和无人不写成正常目标人作息。现有 `is_sitting` 基于静止框计时，不是真实坐姿，本实现不使用它。姿态依据双侧肩髋膝踝关键点可见性与几何关系保守判断，跌倒证据优先转未知。该几何启发式尚须真人验收；`validated_states=[]` 时只留原始技术记录，不导出为规则证据。现场确认坐姿与站姿后可设 `validated_states` 为 `["sitting", "standing"]`；躺姿需单独测试后才可增加 `lying`，不能由坐站验收自动放行。
 
 ## 保存、质量与故障
 
-原始字段为 `timestamp`（十秒计划采样点，Unix 秒）、`recorded_at`（实际记录墙钟）、`observed_at`（收到推理摘要的墙钟）、`age`（相对成功推理的单调时钟年龄）、`zone`、`state`、`quality`。不存照片、关键点、人脸标签、坐标或人员姓名。数据库通过配置哈希绑定采样对象、区域、姿态算法、验证开关和间隔；修改这些配置须用新数据库及 CSV，避免混合基线。
+原始字段为 `timestamp`（十秒计划采样点，Unix 秒）、`recorded_at`（实际记录墙钟）、`observed_at`（收到推理摘要的墙钟）、`age`（相对成功推理的单调时钟年龄）、`zone`、`state`、`quality`。不存照片、关键点、人脸标签、坐标或人员姓名。数据库通过配置哈希绑定采样对象、区域、姿态算法、已验收状态白名单和间隔；修改这些配置须用新数据库及 CSV，避免混合基线。
 
-`quality` 含 `ok`、`no_frame`、`no_person`、`multiple_people`、`identity_unknown`、`zone_unknown`、`pose_unknown`、`pose_unvalidated`、`stale`、`late_sample`、`clock_jump`。推理超过 3 秒、采样晚到超过 1 秒、墙钟与单调时钟增量偏差超过 2 秒时不导出。无人只表示画面没有目标，不代表离家或身体安全。故障期间不补帧、不复制旧状态填洞。
+`quality` 含 `ok`、`no_frame`、`no_person`、`multiple_people`、`identity_unknown`、`zone_unknown`、`pose_unknown`、`pose_unvalidated`、`stale`、`late_sample`、`clock_jump`、`invalid_observation`。推理超过 3 秒（依据与推理图像同锁绑定的捕获时间，包含推理耗时）、采样晚到超过 1 秒、墙钟与单调时钟增量偏差超过 2 秒时不导出。无人只表示画面没有目标，不代表离家或身体安全。同一进程用启动时墙钟/单调时钟偏移持续校验；跳变后持续隔离直到偏移恢复，期间使用锚定时间轴留故障记录并暂停历史清理和 CSV 发布。进程重启前应先确认设备校时正常，启动基准本身不提供外部授时证明。故障期间不补帧、不复制旧状态填洞。
 
-检测线程只保留单槽摘要并立即返回；记录、清理与导出在独立线程执行。SQLite 锁等待最多 50ms，写入失败增加计数；`/api/stats` 的 `routine_sampling` 仅显示运行状态、间隔、验证开关和技术计数，不返回原始作息。默认保留最近七天，删除过期行；文件可能保留可复用页，不承诺立即缩小物理文件。
+检测线程只保留单槽摘要并立即返回；存储初始化、故障重试、记录、清理与导出均在独立线程执行，启动检测不等待磁盘初始化。`storage_ready`、`write_errors` 可区分存储暂不可用；配置错误由 `failed` 标记。SQLite 锁等待最多 50ms，写入失败增加计数；`/api/stats` 的 `routine_sampling` 仅显示运行状态、间隔、已验收状态白名单和技术计数，不返回原始作息。默认保留最近七天，删除过期行；文件可能保留可复用页，不承诺立即缩小物理文件。
 
 ## 导出及规则接线
 
-现有 gufeng 入口要求表头严格为 `timestamp,zone,state`，时间为带时区的五分钟整点。导出仅选该时刻的 `quality=ok` 行，既不向前取整其他时间，也不补齐缺失。CSV 通过同目录临时文件、fsync 和原子替换发布，读取方只能看到完整快照。
+现有 gufeng 入口要求表头严格为 `timestamp,zone,state`，时间为带时区的五分钟整点。导出仅选该时刻的 `quality=ok` 行，既不向前取整其他时间，也不补齐缺失。CSV 只覆盖与当前数据库及配置哈希绑定的专用快照，旁存私有归属文件；已有无归属文件、其他采样库的输出和非 `.csv` 路径均拒绝覆盖。CSV 通过同目录临时文件、fsync 和原子替换发布，读取方只能看到完整快照。
 
 ```powershell
 python -m tools.export_routine_samples --db /private/routine/accepted.sqlite --output /private/routine/observations.csv --start 2026-11-29T00:00:00+08:00 --end 2026-11-30T00:00:00+08:00
@@ -41,7 +41,7 @@ python -m tools.export_routine_samples --db /private/routine/accepted.sqlite --o
 
 ## 部署与回退
 
-生产文件包含尚未完全反映在当前分支的设备适配，不可整文件覆盖。`python -m tools.routine_sampling_release --original <备份服务文件> --hooks src/ascend_board_server.py --output <新候选文件>` 只增加四个隔离辅助函数和五处接线，锚点不是唯一匹配时拒绝。先备份实际服务文件、配置及服务单元，核对候选差异/编译/板端测试，再通过独立 PR 交付。板端更新以文件哈希与备份清单为准。
+生产文件包含尚未完全反映在当前分支的设备适配，不可整文件覆盖。`python -m tools.routine_sampling_release --original <备份服务文件> --hooks src/ascend_board_server.py --output <新候选文件>` 只增加四个隔离辅助函数和五处接线；检测器另以 `--detector` 加入与图像同锁绑定的捕获时间戳，锚点不是唯一匹配时拒绝。先备份实际服务文件、配置及服务单元，核对候选差异/编译/板端测试，再通过独立 PR 交付。板端更新以文件哈希与备份清单为准。
 
 回退：停止采样进程或移除仅本功能的环境变量覆盖，恢复备份服务文件后重启。原始数据库保留私有，不自动删除。关闭采样不改变 care 模式或原告警规则。
 

@@ -30,7 +30,7 @@ class SamplingTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
         self.config = {'db_path': str(self.root/'raw.sqlite'), 'target_face_label': 'known:test',
-                       'zones': {'living_room': [0, 0, 1, 1]}, 'pose_validated': True}
+                       'zones': {'living_room': [0, 0, 1, 1]}, 'validated_states': ['sitting','standing']}
         self.wall = 1806440400.0  # a five-minute boundary
         self.mono = 100.
 
@@ -61,6 +61,74 @@ class SamplingTests(unittest.TestCase):
             self.skipTest('numpy only required on the actual detection host')
         self.assertEqual(classify_pose(self.alert(kpts=np.array(pose('sitting'), dtype=np.float32))), 'sitting')
 
+    def test_bad_new_frame_invalidates_previous_good_pose(self):
+        sampler = self.sampler()
+        self.record(sampler)
+        self.wall += 10
+        self.mono += 10
+        self.record(sampler, [self.alert(kpts=None)])
+        self.assertNotEqual(sampler.snapshot()['last_quality'], 'ok')
+        self.wall += 10
+        self.mono += 10
+        points = [[x+10000,y+10000,c] for x,y,c in pose('sitting')]
+        self.record(sampler, [self.alert(kpts=points)])
+        self.assertNotEqual(sampler.snapshot()['last_quality'], 'ok')
+
+    def test_clock_jump_preserves_history_and_quarantines_following_ticks(self):
+        sampler = self.sampler()
+        self.record(sampler)
+        self.wall += 8*86400
+        self.mono += 10
+        self.record(sampler)
+        self.assertEqual(sampler.snapshot()['last_quality'], 'clock_jump')
+        self.wall += 10
+        self.mono += 10
+        self.record(sampler)
+        self.assertEqual(sampler.snapshot()['last_quality'], 'clock_jump')
+        self.assertEqual(export_csv(self.root/'raw.sqlite', self.root/'out.csv')['exported'], 1)
+
+    def test_csv_destination_ownership_prevents_overwriting_other_files_or_datasets(self):
+        self.record(self.sampler())
+        output = self.root/'config.csv'
+        output.write_text('{"private_configuration": true}')
+        with self.assertRaises(ValueError):
+            export_csv(self.root/'raw.sqlite', output)
+        self.assertTrue(output.read_text().startswith('{'))
+        output = self.root/'owned.csv'
+        export_csv(self.root/'raw.sqlite', output)
+        other = self.sampler(db_path=str(self.root/'other.sqlite'), target_face_label='known:other')
+        self.record(other, [self.alert(face_label='known:other')])
+        with self.assertRaises(ValueError):
+            export_csv(self.root/'other.sqlite', output)
+
+    def test_only_individually_accepted_states_can_drive_rules(self):
+        sampler = self.sampler(validated_states=['sitting','standing'])
+        self.record(sampler, [self.alert('lying')])
+        self.assertEqual(sampler.snapshot()['last_quality'], 'pose_unvalidated')
+
+    def test_horizontal_extended_legs_are_not_standing(self):
+        points = pose('sitting')
+        for knee,ankle in ((13,15), (14,16)):
+            points[ankle] = [points[knee][0]+80, points[knee][1], .95]
+        self.assertEqual(classify_pose(self.alert(kpts=points)), 'unknown')
+
+    def test_worker_storage_initialization_never_runs_on_starting_thread(self):
+        from unittest.mock import patch
+        import threading
+        sampler = self.sampler()
+        current = threading.get_ident()
+        real_connect = sampler._connect
+        seen = []
+        def connect():
+            seen.append(threading.get_ident())
+            return real_connect()
+        with patch.object(sampler, '_connect', side_effect=connect):
+            sampler.start()
+            time.sleep(.1)
+            sampler.close()
+        self.assertTrue(seen)
+        self.assertNotIn(current, seen)
+
     def test_raw_record_and_legacy_csv_reader(self):
         sampler = self.sampler()
         self.record(sampler)
@@ -89,7 +157,8 @@ class SamplingTests(unittest.TestCase):
     def test_stale_and_wall_clock_jump_not_backfilled(self):
         sampler = self.sampler()
         sampler.observe([self.alert()], (480, 640, 3), monotonic_at=self.mono)
-        self.mono += 4
+        self.mono += 300
+        self.wall += 300
         sampler.record_once()
         self.assertEqual(sampler.snapshot()['last_quality'], 'stale')
         self.wall += 300
@@ -98,7 +167,7 @@ class SamplingTests(unittest.TestCase):
         self.assertEqual(export_csv(self.root/'raw.sqlite', self.root/'out.csv')['exported'], 0)
 
     def test_unvalidated_pose_unmapped_and_overlap_do_not_export(self):
-        for index, (changes, quality) in enumerate((({'pose_validated': False}, 'pose_unvalidated'),
+        for index, (changes, quality) in enumerate((({'validated_states': []}, 'pose_unvalidated'),
                                  ({'zones': {}}, 'zone_unknown'),
                                  ({'zones': {'bed': [0,0,1,1], 'living_room': [0,0,1,1]}}, 'zone_unknown'))):
             self.wall += 300
@@ -106,7 +175,7 @@ class SamplingTests(unittest.TestCase):
             sampler = self.sampler(db_path=str(database), **changes)
             self.record(sampler)
             self.assertEqual(sampler.snapshot()['last_quality'], quality)
-            self.assertEqual(export_csv(database, self.root/'out.csv')['exported'], 0)
+            self.assertEqual(export_csv(database, self.root/f'out-{index}.csv')['exported'], 0)
 
     def test_restart_is_idempotent_and_config_cannot_mix(self):
         self.record(self.sampler())
@@ -144,7 +213,7 @@ class SamplingTests(unittest.TestCase):
 
     def test_invalid_config_and_nonfinite_geometry(self):
         for changes in ({'interval_seconds': 0}, {'interval_seconds': float('nan')},
-                        {'zones': {'living_room': [-1, 0, 1, 1]}}, {'pose_validated': 'yes'},
+                        {'zones': {'living_room': [-1, 0, 1, 1]}}, {'validated_states': 'yes'},
                         {'target_face_label': 'pending'}):
             with self.assertRaises(ValueError):
                 self.sampler(**changes)

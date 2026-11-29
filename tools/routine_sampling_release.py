@@ -6,6 +6,28 @@ from pathlib import Path
 HOOKS = ('start_routine_sampling', 'observe_routine_frame', 'stop_routine_sampling', 'routine_sampling_status')
 
 
+def patch_detector(source):
+    if 'self.latest_frame_captured_at =' in source or 'self.last_inferred_frame_at =' in source:
+        raise ValueError('capture timestamp hooks already present')
+    pairs = (
+        ('        self.last_successful_inference_at = 0.0\n',
+         '        self.last_successful_inference_at = 0.0\n'
+         '        self.latest_frame_captured_at = 0.0\n        self.last_inferred_frame_at = 0.0\n'),
+        ('                with self.frame_lock:\n                    self.latest_frame = frame.copy()\n',
+         '                with self.frame_lock:\n                    self.latest_frame = frame.copy()\n'
+         '                    self.latest_frame_captured_at = self.last_camera_frame_at\n'),
+        ('                if self.latest_frame is not None:\n                    frame = self.latest_frame.copy()\n',
+         '                if self.latest_frame is not None:\n                    frame = self.latest_frame.copy()\n'
+         '                    self.last_inferred_frame_at = self.latest_frame_captured_at\n'),
+    )
+    for before,after in pairs:
+        if source.count(before) != 1:
+            raise ValueError('deployed capture timestamp anchor mismatch')
+        source = source.replace(before, after, 1)
+    compile(source, 'ascend_main_other.py', 'exec')
+    return source
+
+
 def patch_server(source, hook_source):
     if 'routine_sampler' in source or 'observe_routine_frame' in source:
         raise ValueError('routine hooks already present; inspect before updating')
@@ -25,7 +47,7 @@ def patch_server(source, hook_source):
          '                        poll_care_without_observation(care_runtime)\n                        continue\n',
          '                    if not detector.last_frame_inferred:\n'
          '                        poll_care_without_observation(care_runtime)\n                        continue\n'
-         '                    observe_routine_frame(alerts, frame.shape, detector.last_successful_inference_at)\n'),
+         '                    observe_routine_frame(alerts, frame.shape, detector.last_inferred_frame_at)\n'),
         ('    async def shutdown_event():\n        global mic_broadcast_handle\n',
          '    async def shutdown_event():\n        global mic_broadcast_handle\n        stop_routine_sampling()\n'),
     )
@@ -40,10 +62,14 @@ def patch_server(source, hook_source):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--original', type=Path, required=True)
-    parser.add_argument('--hooks', type=Path, required=True)
+    parser.add_argument('--hooks', type=Path)
+    parser.add_argument('--detector', action='store_true')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
-    patched = patch_server(args.original.read_text(encoding='utf-8'), args.hooks.read_text(encoding='utf-8'))
+    if not args.detector and args.hooks is None:
+        parser.error('--hooks required for server patch')
+    original = args.original.read_text(encoding='utf-8')
+    patched = patch_detector(original) if args.detector else patch_server(original, args.hooks.read_text(encoding='utf-8'))
     with args.output.open('x', encoding='utf-8', newline='\n') as stream:
         stream.write(patched)
 

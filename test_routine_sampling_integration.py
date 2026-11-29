@@ -33,6 +33,7 @@ class IntegrationTests(unittest.TestCase):
         with patch.dict('sys.modules', {'routine_sampling': module}):
             with patch.object(module, 'sampler_from_env', side_effect=ValueError('bad private config')):
                 helpers['start_routine_sampling']()
+        self.assertEqual(helpers['routine_sampling_status'](), {'enabled': False, 'failed': True})
         sampler = Mock()
         helpers['routine_sampler'] = sampler
         helpers['observe_routine_frame']([], (480,640), 1.)
@@ -53,7 +54,7 @@ class IntegrationTests(unittest.TestCase):
         preceding = '\n'.join(lines[calls[0].lineno-17:calls[0].lineno])
         self.assertIn('if not detector.last_frame_inferred:', preceding)
         self.assertIn('continue', preceding)
-        self.assertIn('detector.last_successful_inference_at', ast.unparse(calls[0]))
+        self.assertIn('detector.last_inferred_frame_at', ast.unparse(calls[0]))
         self.assertIn('start_routine_sampling()', '\n'.join(lines))
         self.assertIn('stop_routine_sampling()', '\n'.join(lines))
         self.assertIn('"routine_sampling": routine_sampling_status()', '\n'.join(lines))
