@@ -1,0 +1,187 @@
+"""Record actual observations; never turn missing evidence into normal routine."""
+from datetime import datetime, timezone
+from contextlib import closing
+from pathlib import Path
+import csv
+import sqlite3
+import tempfile
+import time
+import unittest
+
+from src.routine_sampling import RoutineSampler, classify_pose, export_csv
+from tools import late_wakeup_demo as replay
+from tools import routine_alert_demo as routine
+
+
+def pose(state):
+    points = [[0., 0., 0.] for _ in range(17)]
+    for shoulder, hip, knee, ankle, x in ((5, 11, 13, 15, 100), (6, 12, 14, 16, 140)):
+        coords = {'standing': [(x, 60), (x, 150), (x, 230), (x, 310)],
+                  'sitting': [(x, 60), (x, 150), (x+80, 150), (x+80, 230)],
+                  'lying': [(50, x), (150, x), (230, x), (310, x)]}[state]
+        for index, (px, py) in zip((shoulder, hip, knee, ankle), coords):
+            points[index] = [px, py, .95]
+    return points
+
+
+class SamplingTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.config = {'db_path': str(self.root/'raw.sqlite'), 'target_face_label': 'known:test',
+                       'zones': {'living_room': [0, 0, 1, 1]}, 'pose_validated': True}
+        self.wall = 1806440400.0  # a five-minute boundary
+        self.mono = 100.
+
+    def sampler(self, **changes):
+        config = {**self.config, **changes}
+        return RoutineSampler(config, wall_clock=lambda: self.wall, monotonic=lambda: self.mono)
+
+    def alert(self, state='sitting', **changes):
+        return {'face_label': 'known:test', 'box': [60, 20, 260, 350],
+                'kpts': pose(state), 'is_sitting': False, **changes}
+
+    def record(self, sampler, alerts=None):
+        sampler.observe([self.alert()] if alerts is None else alerts, (480, 640, 3), monotonic_at=self.mono)
+        return sampler.record_once()
+
+    def test_pose_geometry_not_legacy_stationary_flag(self):
+        for state in ('standing', 'sitting', 'lying'):
+            self.assertEqual(classify_pose(self.alert(state)), state)
+        self.assertEqual(classify_pose({'is_sitting': True}), 'unknown')
+        self.assertEqual(classify_pose(self.alert(kpts=[[0, 0, .1]]*17)), 'unknown')
+        self.assertEqual(classify_pose(self.alert(fall_raw=True)), 'unknown')
+        self.assertEqual(classify_pose(self.alert(status='FALL DETECTED')), 'unknown')
+
+    def test_real_numpy_keypoint_scalars_are_supported(self):
+        try:
+            import numpy as np
+        except ImportError:
+            self.skipTest('numpy only required on the actual detection host')
+        self.assertEqual(classify_pose(self.alert(kpts=np.array(pose('sitting'), dtype=np.float32))), 'sitting')
+
+    def test_raw_record_and_legacy_csv_reader(self):
+        sampler = self.sampler()
+        self.record(sampler)
+        output = self.root/'observations.csv'
+        report = export_csv(self.root/'raw.sqlite', output)
+        rows = replay.read_samples(output)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(next(iter(rows.values())).state, 'sitting')
+        self.assertEqual(next(iter(rows.values())).zone, 'living_room')
+        self.assertEqual(report['exported'], 1)
+        self.assertNotIn('known:test', output.read_text())
+
+    def test_unknowns_are_audited_but_not_exported(self):
+        cases = [([], 'no_person'), ([self.alert(face_label='pending')], 'identity_unknown'),
+                 ([self.alert(), self.alert()], 'multiple_people'),
+                 ([self.alert(kpts=[])], 'pose_unknown')]
+        for index, (alerts, quality) in enumerate(cases):
+            self.wall += 300
+            sampler = self.sampler()
+            self.record(sampler, alerts)
+            self.assertEqual(sampler.snapshot()['last_quality'], quality, index)
+        report = export_csv(self.root/'raw.sqlite', self.root/'out.csv')
+        self.assertEqual(report['exported'], 0)
+        self.assertEqual(report['omitted'], 4)
+
+    def test_stale_and_wall_clock_jump_not_backfilled(self):
+        sampler = self.sampler()
+        sampler.observe([self.alert()], (480, 640, 3), monotonic_at=self.mono)
+        self.mono += 4
+        sampler.record_once()
+        self.assertEqual(sampler.snapshot()['last_quality'], 'stale')
+        self.wall += 300
+        sampler.record_once()
+        self.assertEqual(sampler.snapshot()['last_quality'], 'clock_jump')
+        self.assertEqual(export_csv(self.root/'raw.sqlite', self.root/'out.csv')['exported'], 0)
+
+    def test_unvalidated_pose_unmapped_and_overlap_do_not_export(self):
+        for index, (changes, quality) in enumerate((({'pose_validated': False}, 'pose_unvalidated'),
+                                 ({'zones': {}}, 'zone_unknown'),
+                                 ({'zones': {'bed': [0,0,1,1], 'living_room': [0,0,1,1]}}, 'zone_unknown'))):
+            self.wall += 300
+            database = self.root/f'case-{index}.sqlite'
+            sampler = self.sampler(db_path=str(database), **changes)
+            self.record(sampler)
+            self.assertEqual(sampler.snapshot()['last_quality'], quality)
+            self.assertEqual(export_csv(database, self.root/'out.csv')['exported'], 0)
+
+    def test_restart_is_idempotent_and_config_cannot_mix(self):
+        self.record(self.sampler())
+        self.record(self.sampler())
+        self.assertEqual(export_csv(self.root/'raw.sqlite', self.root/'out.csv')['exported'], 1)
+        with self.assertRaisesRegex(ValueError, 'configuration'):
+            self.sampler(target_face_label='known:other').record_once()
+
+    def test_non_boundary_rows_never_get_floored_into_five_minutes(self):
+        self.wall += 10
+        self.record(self.sampler())
+        self.assertEqual(export_csv(self.root/'raw.sqlite', self.root/'out.csv')['exported'], 0)
+
+    def test_disk_error_and_locked_database_do_not_block_observe(self):
+        sampler = self.sampler()
+        self.record(sampler)
+        with closing(sqlite3.connect(self.root/'raw.sqlite')) as locked:
+            locked.execute('BEGIN EXCLUSIVE')
+            self.wall += 10
+            begin = time.monotonic()
+            sampler.observe([self.alert()], (480, 640, 3), monotonic_at=self.mono)
+            self.assertLess(time.monotonic()-begin, .1)
+            self.assertFalse(sampler.record_once())
+            self.assertEqual(sampler.snapshot()['write_errors'], 1)
+
+    def test_export_rejects_database_destination_and_preserves_output_on_error(self):
+        self.record(self.sampler())
+        with self.assertRaises(ValueError):
+            export_csv(self.root/'raw.sqlite', self.root/'raw.sqlite')
+        output = self.root/'existing.csv'
+        output.write_text('sentinel')
+        with self.assertRaises((ValueError, sqlite3.Error)):
+            export_csv(self.root/'missing.sqlite', output)
+        self.assertEqual(output.read_text(), 'sentinel')
+
+    def test_invalid_config_and_nonfinite_geometry(self):
+        for changes in ({'interval_seconds': 0}, {'interval_seconds': float('nan')},
+                        {'zones': {'living_room': [-1, 0, 1, 1]}}, {'pose_validated': 'yes'},
+                        {'target_face_label': 'pending'}):
+            with self.assertRaises(ValueError):
+                self.sampler(**changes)
+        sampler = self.sampler()
+        self.record(sampler, [self.alert(box=[0, 0, float('nan'), 300])])
+        self.assertEqual(sampler.snapshot()['last_quality'], 'zone_unknown')
+
+    def test_worker_runs_closes_and_retention_bounds_storage(self):
+        sampler = self.sampler(retention_days=1)
+        self.record(sampler)
+        self.wall += 2*86400
+        self.mono += 2*86400
+        self.record(sampler)
+        with closing(sqlite3.connect(self.root/'raw.sqlite')) as connection:
+            self.assertEqual(connection.execute('SELECT count(*) FROM samples').fetchone()[0], 1)
+        sampler.start()
+        sampler.close()
+        self.assertFalse(sampler.snapshot()['running'])
+
+    def test_export_drives_actual_rule_and_missing_evidence_breaks_episode(self):
+        self.wall = datetime(2026, 11, 29, 13, tzinfo=replay.LOCAL_TZ).timestamp()
+        sampler = self.sampler()
+        for index in range(25):
+            self.record(sampler)
+            self.wall += 300
+            self.mono += 300
+        output = self.root/'observations.csv'
+        export_csv(self.root/'raw.sqlite', output)
+        alerts = routine.detect(replay.read_samples(output), datetime.min.time().replace(hour=7))
+        self.assertEqual([alert['alert_type'] for alert in alerts], ['daytime_inactivity'])
+        # Removing one observed snapshot must not interpolate a continuous stay.
+        with closing(sqlite3.connect(self.root/'raw.sqlite')) as connection:
+            connection.execute('UPDATE samples SET quality=? WHERE timestamp=?', ('no_person', int(self.wall-900)))
+            connection.commit()
+        export_csv(self.root/'raw.sqlite', output)
+        self.assertEqual(routine.detect(replay.read_samples(output), datetime.min.time().replace(hour=7)), [])
+
+
+if __name__ == '__main__':
+    unittest.main()
