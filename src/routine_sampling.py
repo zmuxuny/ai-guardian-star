@@ -1,6 +1,7 @@
 """Opt-in, single-person routine sampling. No camera, model or network imports."""
 import csv
 import hashlib
+from itertools import permutations
 import json
 import math
 from numbers import Real
@@ -15,6 +16,23 @@ from datetime import datetime, timezone, timedelta
 LOCAL_TZ = timezone(timedelta(hours=8))
 STATES = ('standing', 'sitting', 'lying')
 POSE_ALGORITHM = 2
+MAX_BOOT_GAP_SECONDS = 300
+
+
+def _system_boot_id():
+    try:
+        return Path('/proc/sys/kernel/random/boot_id').read_text(encoding='ascii').strip()
+    except OSError:
+        # Without a boot UUID, retain the monotonic domain conservatively. A reset
+        # or an inconsistent wall offset will quarantine rather than erase history.
+        return os.name+'-monotonic-domain'
+
+
+def _ownership(connection):
+    rows = connection.execute('SELECT signature FROM metadata').fetchall()
+    if len(rows) != 1:
+        raise ValueError('database ownership is missing or ambiguous')
+    return rows[0][0]
 
 
 def _finite(values):
@@ -90,7 +108,7 @@ def _zone(alert, shape, zones):
 
 
 class RoutineSampler:
-    def __init__(self, config, *, wall_clock=time.time, monotonic=time.monotonic):
+    def __init__(self, config, *, wall_clock=time.time, monotonic=time.monotonic, boot_id=None):
         self.path = Path(config['db_path']).expanduser()
         if not self.path.is_absolute():
             raise ValueError('absolute database path required')
@@ -123,18 +141,31 @@ class RoutineSampler:
                      'interval': self.interval, 'pose_algorithm': POSE_ALGORITHM}
         if self.identity_policy != 'face':
             signature['identity_policy'] = self.identity_policy
+        # Accept equivalent legacy list orders without changing their stored hash
+        # or CSV binding. New datasets claim a canonical hash.
+        self._signatures = set()
+        for ordering in permutations(self.validated):
+            variant = {**signature, 'validated': ordering}
+            self._signatures.add(hashlib.sha256(json.dumps(variant, sort_keys=True).encode()).hexdigest())
+        signature['validated'] = sorted(self.validated)
         self.signature = hashlib.sha256(json.dumps(signature, sort_keys=True).encode()).hexdigest()
+        reset = config.get('clock_reset_token')
+        if reset is not None and (not isinstance(reset,str) or not reset.strip() or len(reset)>128):
+            raise ValueError('clock_reset_token must be a nonblank verification identifier')
+        self._reset_hash = hashlib.sha256(reset.encode()).hexdigest() if reset is not None else ''
+        if boot_id is not None and (not isinstance(boot_id,str) or not boot_id):
+            raise ValueError('invalid boot identity')
+        self._boot = boot_id
         self.output = Path(config['csv_path']).expanduser() if config.get('csv_path') else None
         if self.output and (not self.output.is_absolute() or self.output.resolve() == self.path.resolve()):
             raise ValueError('CSV must be an absolute path distinct from database')
         self.wall, self.monotonic = wall_clock, monotonic
         self._lock = threading.Lock()
         self._latest = None
-        self._clock_anchor = (self.wall(), self.monotonic())
         self._stop = threading.Event()
         self._thread = None
         self._counts = {'written': 0, 'write_errors': 0, 'export_errors': 0,
-                        'last_quality': 'no_frame', 'storage_ready': False}
+                        'last_quality': 'no_frame', 'storage_ready': False, 'clock_quarantined': False}
 
     def observe(self, alerts, frame_shape, *, monotonic_at):
         try:
@@ -178,25 +209,90 @@ class RoutineSampler:
         self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         connection = sqlite3.connect(self.path, timeout=.05)
         try:
+            connection.execute('BEGIN IMMEDIATE')
             tables = {r[0] for r in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-            if tables - {'metadata', 'samples'}:
+            if tables - {'metadata', 'samples', 'clock_state', 'clock_resets'}:
                 raise ValueError('database belongs to another application')
-            connection.execute('CREATE TABLE IF NOT EXISTS metadata(signature TEXT NOT NULL)')
-            row = connection.execute('SELECT signature FROM metadata').fetchone()
-            if row and row[0] != self.signature:
+            connection.execute('CREATE TABLE IF NOT EXISTS metadata('
+                               'singleton INTEGER PRIMARY KEY CHECK(singleton=1),signature TEXT NOT NULL)')
+            rows = connection.execute('SELECT signature FROM metadata').fetchall()
+            if len(rows)>1:
+                raise ValueError('database ownership is ambiguous')
+            if not rows and (('samples' in tables and connection.execute('SELECT 1 FROM samples LIMIT 1').fetchone())
+                             or ('clock_state' in tables and connection.execute('SELECT 1 FROM clock_state LIMIT 1').fetchone())
+                             or ('clock_resets' in tables and connection.execute('SELECT 1 FROM clock_resets LIMIT 1').fetchone())):
+                raise ValueError('database ownership is missing for existing history')
+            if rows and rows[0][0] not in self._signatures:
                 raise ValueError('configuration changed: use a new database and CSV')
-            if row is None:
-                connection.execute('INSERT INTO metadata VALUES (?)', (self.signature,))
+            columns = {r[1] for r in connection.execute('PRAGMA table_info(metadata)')}
+            if columns == {'signature'}:
+                connection.execute('ALTER TABLE metadata RENAME TO metadata_previous')
+                connection.execute('CREATE TABLE metadata(singleton INTEGER PRIMARY KEY CHECK(singleton=1),signature TEXT NOT NULL)')
+                if rows:
+                    connection.execute('INSERT INTO metadata VALUES (1,?)',(rows[0][0],))
+                connection.execute('DROP TABLE metadata_previous')
+            elif columns != {'singleton','signature'}:
+                raise ValueError('unsupported ownership schema')
+            if not rows:
+                connection.execute('INSERT INTO metadata VALUES (1,?)', (self.signature,))
             connection.execute('CREATE TABLE IF NOT EXISTS samples('
                                'timestamp INTEGER PRIMARY KEY, recorded_at REAL NOT NULL,'
                                'observed_at REAL, age REAL, zone TEXT NOT NULL, state TEXT NOT NULL, quality TEXT NOT NULL)')
+            connection.execute('CREATE TABLE IF NOT EXISTS clock_state('
+                               'singleton INTEGER PRIMARY KEY CHECK(singleton=1),boot_id TEXT NOT NULL,'
+                               'anchor_wall REAL NOT NULL,anchor_mono REAL NOT NULL,last_trusted_wall REAL NOT NULL,'
+                               'last_mono REAL NOT NULL,quarantined INTEGER NOT NULL,reset_hash TEXT NOT NULL)')
+            connection.execute('CREATE TABLE IF NOT EXISTS clock_resets(reset_hash TEXT PRIMARY KEY NOT NULL)')
             connection.commit()
             if os.name != 'nt':
                 self.path.chmod(0o600)
             return connection
         except BaseException:
+            connection.rollback()
             connection.close()
             raise
+
+    def _clock_status(self, connection, wall, mono):
+        """Called inside the sample's writer transaction; trust survives processes."""
+        boot = self._boot or _system_boot_id()
+        row = connection.execute('SELECT boot_id,anchor_wall,anchor_mono,last_trusted_wall,last_mono,quarantined,reset_hash '
+                                 'FROM clock_state WHERE singleton=1').fetchone()
+        if row is None:
+            legacy = connection.execute('SELECT MAX(timestamp) FROM samples').fetchone()[0]
+            if legacy is None:
+                row = (boot,wall,mono,wall,mono,0,self._reset_hash)
+            else:
+                # A legacy record has no verifiable monotonic anchor. Preserve it
+                # until the operator independently checks time and supplies a token.
+                row = ('legacy-unverified',float(legacy),mono,float(legacy),mono,1,'')
+        saved_boot,anchor_wall,anchor_mono,trusted_wall,last_mono,was_quarantined,reset_hash = row
+        if not _finite((anchor_wall,anchor_mono,trusted_wall,last_mono)):
+            raise ValueError('invalid persisted clock state')
+        # Never let an old configuration replay A after a later verification B.
+        # Both migration and token consumption share the sample's writer lock.
+        if reset_hash:
+            connection.execute('INSERT OR IGNORE INTO clock_resets VALUES (?)',(reset_hash,))
+        verified_reset = False
+        if self._reset_hash:
+            claimed = connection.execute('INSERT OR IGNORE INTO clock_resets VALUES (?)',(self._reset_hash,))
+            verified_reset = claimed.rowcount == 1
+        same_boot = saved_boot == boot and mono >= last_mono
+        short_reboot = (not same_boot and not was_quarantined and 0 <= wall-trusted_wall <= MAX_BOOT_GAP_SECONDS)
+        if verified_reset or short_reboot:
+            saved_boot,anchor_wall,anchor_mono,last_mono = boot,wall,mono,mono
+            reset_hash = self._reset_hash if verified_reset else reset_hash
+            same_boot = True
+        if same_boot:
+            expected = anchor_wall+mono-anchor_mono
+            quarantined = abs(wall-expected)>2
+            last_mono = mono
+        else:
+            expected,quarantined = trusted_wall,True
+        if not quarantined:
+            trusted_wall = wall
+        connection.execute('INSERT OR REPLACE INTO clock_state VALUES (1,?,?,?,?,?,?,?)',
+                           (saved_boot,anchor_wall,anchor_mono,trusted_wall,last_mono,int(quarantined),reset_hash))
+        return expected,quarantined
 
     def record_once(self):
         """Worker-only disk operation; returns False on I/O or database failure."""
@@ -214,17 +310,15 @@ class RoutineSampler:
                 quality = 'stale'
         if wall-slot > 1:
             quality = 'late_sample'
-        anchor_wall, anchor_mono = self._clock_anchor
-        expected_wall = anchor_wall + mono - anchor_mono
-        quarantined = abs(wall-expected_wall) > 2
-        if quarantined:
-            quality = 'clock_jump'
-            # Use the anchored audit timeline, never a bogus future retention cutoff.
-            slot = int(expected_wall//self.interval)*self.interval
         try:
             connection = self._connect()
             try:
                 with connection:
+                    connection.execute('BEGIN IMMEDIATE')
+                    expected_wall,quarantined = self._clock_status(connection,wall,mono)
+                    if quarantined:
+                        quality = 'clock_jump'
+                        slot = int(expected_wall//self.interval)*self.interval
                     cursor = connection.execute('INSERT OR IGNORE INTO samples VALUES (?,?,?,?,?,?,?)',
                                                 (slot, wall, observed, age, zone, state, quality))
                     written = cursor.rowcount
@@ -241,6 +335,7 @@ class RoutineSampler:
             self._counts['written'] += written
             self._counts['last_quality'] = quality
             self._counts['storage_ready'] = True
+            self._counts['clock_quarantined'] = quarantined
         if self.output and slot % 300 == 0 and not quarantined:
             try:
                 export_csv(self.path, self.output)
@@ -278,6 +373,32 @@ class RoutineSampler:
                     'identity_policy': self.identity_policy}
 
 
+def _claim_csv_owner(owner, output, binding):
+    if owner.exists():
+        if owner.is_symlink() or json.loads(owner.read_text(encoding='utf-8')) != binding:
+            raise ValueError('CSV ownership mismatch')
+        return
+    if output.exists():
+        raise ValueError('existing file is not an owned routine CSV')
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode='w',encoding='utf-8',dir=owner.parent,
+                                         prefix='.'+output.name+'.owner-',delete=False) as stream:
+            temporary = Path(stream.name)
+            json.dump(binding,stream,sort_keys=True)
+            stream.flush()
+            os.fsync(stream.fileno())
+        # Publish a complete inode without replacing another dataset's claim.
+        try:
+            os.link(temporary,owner)
+        except FileExistsError:
+            if owner.is_symlink() or json.loads(owner.read_text(encoding='utf-8')) != binding:
+                raise ValueError('CSV ownership mismatch')
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
 def export_csv(database, output, start=None, end=None):
     """Atomically export valid five-minute snapshots; holes stay holes."""
     if Path(output).is_symlink():
@@ -294,6 +415,11 @@ def export_csv(database, output, start=None, end=None):
     temporary = None
     try:
         with connection:
+            connection.execute('BEGIN')
+            signature = _ownership(connection)
+            clocks = connection.execute('SELECT quarantined FROM clock_state WHERE singleton=1').fetchall()
+            if len(clocks)!=1 or clocks[0][0]:
+                raise ValueError('clock is unverified or quarantined; CSV publication paused')
             total = connection.execute('SELECT count(*) FROM samples WHERE timestamp >= ? AND timestamp < ?', (lower,upper)).fetchone()[0]
             if total > 8000000:
                 raise ValueError('export exceeds bounded sample budget')
@@ -301,20 +427,8 @@ def export_csv(database, output, start=None, end=None):
                                       "AND timestamp % 300 = 0 AND quality='ok' ORDER BY timestamp", (lower,upper))
             output.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
             owner = output.with_name('.'+output.name+'.routine-owner.json')
-            binding = {'database': str(database),
-                       'configuration': connection.execute('SELECT signature FROM metadata').fetchone()[0]}
-            if owner.exists():
-                if owner.is_symlink() or json.loads(owner.read_text(encoding='utf-8')) != binding:
-                    raise ValueError('CSV ownership mismatch')
-            else:
-                if output.exists():
-                    raise ValueError('existing file is not an owned routine CSV')
-                # Exclusive creation prevents concurrent datasets claiming the same path.
-                descriptor = os.open(owner, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-                with os.fdopen(descriptor, 'w', encoding='utf-8') as owner_stream:
-                    json.dump(binding, owner_stream, sort_keys=True)
-                    owner_stream.flush()
-                    os.fsync(owner_stream.fileno())
+            binding = {'database': str(database),'configuration': signature}
+            _claim_csv_owner(owner,output,binding)
             with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', newline='', dir=output.parent,
                                              prefix='.'+output.name, suffix='.tmp', delete=False) as stream:
                 temporary = Path(stream.name)

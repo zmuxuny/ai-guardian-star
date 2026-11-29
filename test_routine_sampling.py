@@ -85,7 +85,10 @@ class SamplingTests(unittest.TestCase):
         self.mono += 10
         self.record(sampler)
         self.assertEqual(sampler.snapshot()['last_quality'], 'clock_jump')
-        self.assertEqual(export_csv(self.root/'raw.sqlite', self.root/'out.csv')['exported'], 1)
+        with closing(sqlite3.connect(self.root/'raw.sqlite')) as connection:
+            self.assertEqual(connection.execute("SELECT count(*) FROM samples WHERE quality='ok'").fetchone()[0],1)
+        with self.assertRaisesRegex(ValueError,'clock'):
+            export_csv(self.root/'raw.sqlite', self.root/'out.csv')
 
     def test_csv_destination_ownership_prevents_overwriting_other_files_or_datasets(self):
         self.record(self.sampler())
@@ -216,6 +219,7 @@ class SamplingTests(unittest.TestCase):
                  ([self.alert(kpts=[])], 'pose_unknown')]
         for index, (alerts, quality) in enumerate(cases):
             self.wall += 300
+            self.mono += 300
             sampler = self.sampler()
             self.record(sampler, alerts)
             self.assertEqual(sampler.snapshot()['last_quality'], quality, index)
@@ -233,7 +237,8 @@ class SamplingTests(unittest.TestCase):
         self.wall += 300
         sampler.record_once()
         self.assertEqual(sampler.snapshot()['last_quality'], 'clock_jump')
-        self.assertEqual(export_csv(self.root/'raw.sqlite', self.root/'out.csv')['exported'], 0)
+        with self.assertRaisesRegex(ValueError,'clock'):
+            export_csv(self.root/'raw.sqlite', self.root/'out.csv')
 
     def test_unvalidated_pose_unmapped_and_overlap_do_not_export(self):
         for index, (changes, quality) in enumerate((({'validated_states': []}, 'pose_unvalidated'),
