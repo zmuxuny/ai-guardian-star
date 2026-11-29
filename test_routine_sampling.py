@@ -137,6 +137,50 @@ class SamplingTests(unittest.TestCase):
             points[ankle] = [points[knee][0]+80, points[knee][1], .95]
         self.assertEqual(classify_pose(self.alert(kpts=points)), 'unknown')
 
+    def test_front_facing_seated_projection_with_nearly_straight_knee(self):
+        # Synthetic frontal projection: foreshortened thigh, visible vertical shin.
+        points = [[0.,0.,0.] for _ in range(17)]
+        for indices,coords in (
+                ((5,11,13,15), ((100,40),(90,140),(86,180),(88,290))),
+                ((6,12,14,16), ((140,40),(145,140),(115,180),(111,290)))):
+            for index,(x,y) in zip(indices,coords):points[index]=[x,y,.95]
+        self.assertEqual(classify_pose(self.alert(kpts=points)), 'sitting')
+        sampler=self.sampler(identity_policy='single_person')
+        self.record(sampler,[self.alert(kpts=points,face_label='pending')])
+        self.assertEqual(sampler.snapshot()['last_quality'],'ok')
+
+    def test_ambiguous_short_projected_thigh_does_not_default_to_standing(self):
+        points=pose('standing')
+        for hip,knee,ankle in ((11,13,15),(12,14,16)):
+            points[knee][1]=points[hip][1]+60
+            points[ankle][1]=points[knee][1]+100
+        self.assertEqual(classify_pose(self.alert(kpts=points)),'unknown')
+
+    def test_frontal_and_side_evidence_cannot_be_mixed_between_legs(self):
+        points=pose('sitting')
+        for index,(x,y) in zip((5,11,13,15),((100,40),(90,140),(86,180),(88,290))):
+            points[index]=[x,y,.95]
+        self.assertEqual(classify_pose(self.alert(kpts=points)),'unknown')
+
+    def test_frontal_ratio_boundaries_and_one_ambiguous_side(self):
+        def sample(left,right):
+            points=pose('standing')
+            for indices,ratio,x in (((5,11,13,15),left,100),((6,12,14,16),right,140)):
+                for index,y in zip(indices,(50,150,150+100*ratio,250+100*ratio)):
+                    points[index]=[x,y,.95]
+            return self.alert(kpts=points)
+        for left,right,expected in ((.55,.55,'sitting'),(.551,.551,'unknown'),
+                                    (.699,.699,'unknown'),(.7,.7,'standing'),
+                                    (.55,.6,'unknown'),(.55,.7,'unknown')):
+            self.assertEqual(classify_pose(sample(left,right)),expected,(left,right))
+
+    def test_pose_algorithm_change_requires_new_database_scope(self):
+        from unittest.mock import patch
+        with patch('src.routine_sampling.POSE_ALGORITHM',1):
+            self.record(self.sampler())
+        with self.assertRaisesRegex(ValueError,'configuration'):
+            self.sampler().record_once()
+
     def test_worker_storage_initialization_never_runs_on_starting_thread(self):
         from unittest.mock import patch
         import threading

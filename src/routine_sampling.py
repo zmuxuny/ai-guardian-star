@@ -14,6 +14,7 @@ from datetime import datetime, timezone, timedelta
 
 LOCAL_TZ = timezone(timedelta(hours=8))
 STATES = ('standing', 'sitting', 'lying')
+POSE_ALGORITHM = 2
 
 
 def _finite(values):
@@ -45,19 +46,35 @@ def classify_pose(alert):
             return 'unknown'
         angle = math.degrees(math.acos(max(-1, min(1, sum(a*b for a,b in zip(thigh,shin))/(lengths[1]*lengths[2])))))
         vertical = torso[1] > 0 and abs(torso[0]) <= .6*torso[1]
+        evidence = set()
         if (abs(torso[0]) >= 2*abs(torso[1]) and angle >= 150
                 and abs(thigh[0]) >= 2*abs(thigh[1]) and abs(shin[0]) >= 2*abs(shin[1])
                 and torso[0] * (knee[0]-hip[0]) > 0):
-            sides.append('lying')
-        elif (vertical and angle >= 155 and knee[1] > hip[1] and ankle[1] > knee[1]
+            evidence.add('lying')
+        if (vertical and .15 <= lengths[1]/lengths[2] <= .55
+              and .65 <= lengths[2]/lengths[0] <= 1.5
+              and .05*lengths[0] <= knee[1]-hip[1] <= .6*lengths[0]
+              and shin[1] > 0 and abs(shin[0]) <= .3*shin[1]):
+            # Frontal sitting foreshortens the projected thigh. A straight-looking
+            # knee alone cannot distinguish this from standing; require the short
+            # thigh and long, vertical lower leg on both sides instead.
+            evidence.add('frontal_sitting')
+        if (vertical and angle >= 155 and knee[1] > hip[1] and ankle[1] > knee[1]
+              and lengths[1]/lengths[2] >= .7
               and abs(knee[0]-hip[0]) <= .6*(knee[1]-hip[1])
               and abs(ankle[0]-knee[0]) <= .6*(ankle[1]-knee[1])):
-            sides.append('standing')
-        elif vertical and 65 <= angle <= 120 and abs(thigh[0]) >= abs(thigh[1]):
-            sides.append('sitting')
-        else:
-            sides.append('unknown')
-    return sides[0] if sides[0] == sides[1] else 'unknown'
+            evidence.add('standing')
+        if vertical and 65 <= angle <= 120 and abs(thigh[0]) >= abs(thigh[1]):
+            evidence.add('side_sitting')
+        sides.append(evidence)
+    common = sides[0] & sides[1]
+    if common & {'frontal_sitting', 'side_sitting'}:
+        return 'sitting'
+    if common == {'standing'}:
+        return 'standing'
+    if common == {'lying'}:
+        return 'lying'
+    return 'unknown'
 
 
 def _zone(alert, shape, zones):
@@ -103,7 +120,7 @@ class RoutineSampler:
                     or not (0 <= rectangle[0] < rectangle[2] <= 1 and 0 <= rectangle[1] < rectangle[3] <= 1)):
                 raise ValueError('invalid zone rectangle')
         signature = {'target': self.target, 'zones': self.zones, 'validated': self.validated,
-                     'interval': self.interval, 'pose_algorithm': 1}
+                     'interval': self.interval, 'pose_algorithm': POSE_ALGORITHM}
         if self.identity_policy != 'face':
             signature['identity_policy'] = self.identity_policy
         self.signature = hashlib.sha256(json.dumps(signature, sort_keys=True).encode()).hexdigest()
