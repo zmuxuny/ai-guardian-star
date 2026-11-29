@@ -1,0 +1,56 @@
+"""Read-only independent checks; execute on the board after the trial exits."""
+import hashlib
+import json
+from pathlib import Path
+import socket
+import sqlite3
+import subprocess
+import urllib.request
+
+root = Path('/root/guardian-llm-lab/20261129-routine-v5-01')
+def sha(path):
+    h = hashlib.sha256()
+    with path.open('rb') as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b''):
+            h.update(block)
+    return h.hexdigest()
+
+uploads = json.loads((root / 'upload-manifest.json').read_text())
+assert all(sha(root / name) == expected for name, expected in uploads.items())
+production = json.loads((root / 'backup/production-files.before.json').read_text())
+assert all(sha(Path('/root/ai_guardian') / name) == expected for name, expected in production.items())
+state = dict(line.split('=', 1) for line in subprocess.check_output(
+    ['systemctl', 'show', 'guardian-board.service', '-p', 'ActiveState', '-p', 'MainPID', '-p', 'NRestarts'],
+    text=True).splitlines())
+trial = json.loads((root / 'results/trial.json').read_text())
+assert state == trial['initial_service']
+assert subprocess.check_output(['systemctl', 'cat', 'guardian-board.service'], text=True).strip() == (root / 'backup/guardian-board.service.txt').read_text()
+with urllib.request.urlopen('http://127.0.0.1:5000/api/stats', timeout=3) as response:
+    data = json.load(response)
+stats = {k: data[k] for k in ('fps', 'camera_connected', 'mqtt_connected')}
+stats['care_mode'] = data['care']['mode']
+assert stats['fps'] > 0 and stats['camera_connected'] and stats['mqtt_connected'] and stats['care_mode'] == 'off'
+with socket.socket() as probe:
+    probe.settimeout(1)
+    assert probe.connect_ex(('127.0.0.1', 18081)) != 0
+databases = {}
+result_payloads = []
+for name in ('model', 'personalization'):
+    path = root / ('results/routine_rules/' + name + '.sqlite')
+    with sqlite3.connect(path.as_uri() + '?mode=ro', uri=True) as db:
+        assert db.execute('PRAGMA quick_check').fetchone()[0] == 'ok'
+        counts = {table: db.execute('SELECT COUNT(*) FROM ' + table).fetchone()[0]
+                  for table in ('events', 'results', 'help_tasks', 'outbox')}
+        payloads = [json.loads(row[0]) for row in db.execute('SELECT payload FROM results')]
+        counts['responses'] = {value: sum(p.get('response') == value for p in payloads)
+                               for value in ('ok', 'needs_help', 'unclear')}
+        assert counts['events'] == counts['results'] == 6
+        assert counts['responses'] == {'ok': 1, 'needs_help': 4, 'unclear': 1}
+        assert counts['help_tasks'] == (4 if name == 'personalization' else 0)
+        counts['pending_outbox'] = db.execute("SELECT COUNT(*) FROM outbox WHERE state='pending'").fetchone()[0]
+        assert counts['pending_outbox'] == 0
+        result_payloads.append([json.loads(row[0]) for row in db.execute('SELECT payload FROM results ORDER BY event_id,revision')])
+        databases[name] = counts
+assert result_payloads[0] == result_payloads[1]
+print(json.dumps({'uploads_verified': len(uploads), 'production_files_verified': len(production),
+                  'service': state, 'stats': stats, 'model_port_closed': True, 'databases': databases}, indent=2))
