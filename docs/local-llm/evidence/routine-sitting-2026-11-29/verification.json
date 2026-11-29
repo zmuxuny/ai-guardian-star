@@ -1,0 +1,42 @@
+{
+  "code_commit": "6df1e3b",
+  "pose_algorithm": 2,
+  "local_related_regression_tests": 83,
+  "additional_boundary_test": 1,
+  "board_tests": 31,
+  "private_geometry_replay": {
+    "frames": 51,
+    "low_confidence_excluded": 5,
+    "old_reconstruction_mismatches": 0,
+    "old_to_new": {
+      "unknown_to_sitting": 40,
+      "standing_to_standing": 4,
+      "unknown_to_unknown": 1,
+      "standing_to_sitting": 1
+    }
+  },
+  "actor_confirmed_extra_sitting": true,
+  "controlled_sit_stand_leave_accepted": true,
+  "accepted_states": [
+    "standing",
+    "sitting"
+  ],
+  "identity_policy": "single_person",
+  "diagnostic_override_removed": true,
+  "source_sha256": "1d2dfb433ceeea37aeae253abe7d5d898cddc2f144a2269b483a48382e3336e0",
+  "postcheck": {
+    "source_hashes_match": 3,
+    "unrelated_sources_unchanged": true,
+    "sqlite_quick_check": "ok",
+    "fps": 7.5,
+    "camera": true,
+    "mqtt": true,
+    "care_mode": "off",
+    "write_errors": 0,
+    "export_errors": 0
+  },
+  "initial_accepted_csv_valid_rows": 0,
+  "real_three_rule_acceptance": false,
+  "long_stability_accepted": false,
+  "privacy": "No raw routine timeline, frame-level geometry, image, identity, configuration or database included."
+}

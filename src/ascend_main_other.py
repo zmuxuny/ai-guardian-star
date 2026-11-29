@@ -1649,6 +1649,8 @@ class AclLiteStreamDetector:
         # Optional non-blocking consumer of successful raw camera captures.
         self.on_captured_frame = None
         self.last_successful_inference_at = 0.0
+        self.latest_frame_captured_at = 0.0
+        self.last_inferred_frame_at = 0.0
 
         self._perf_window = deque(maxlen=60)
         self._last_perf_log = 0.0
@@ -1897,6 +1899,7 @@ class AclLiteStreamDetector:
 
                 with self.frame_lock:
                     self.latest_frame = frame.copy()
+                    self.latest_frame_captured_at = self.last_camera_frame_at
                 self.frame_ready.set()
 
                 if not self.inference_enabled:
@@ -2652,6 +2655,7 @@ class AclLiteStreamDetector:
             with self.frame_lock:
                 if self.latest_frame is not None:
                     frame = self.latest_frame.copy()
+                    self.last_inferred_frame_at = self.latest_frame_captured_at
                     self.latest_frame = None
                     self.frame_ready.clear()
             if frame is None:

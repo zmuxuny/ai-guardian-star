@@ -1,0 +1,54 @@
+{
+  "kind": "routine-sampling-technical-verification",
+  "code_commit": "4695391",
+  "pr": 40,
+  "local_related_tests": 79,
+  "board_sampling_tests": 26,
+  "board_test_seconds": 1.94,
+  "uploaded_hashes_checked": 10,
+  "production_python_baseline_files": 37,
+  "modified_existing_files": [
+    "ascend_board_server.py",
+    "ascend_main_other.py"
+  ],
+  "added_module": "routine_sampling.py",
+  "independent_review_findings_fixed": true,
+  "python_ci": "PASS",
+  "short_monitor": {
+    "samples": 10,
+    "fps_mean": 7.57,
+    "fps_min": 7.3,
+    "baseline_single_snapshot_fps": 7.4,
+    "all_camera_connected": true,
+    "all_mqtt_connected": true,
+    "care_modes": [
+      "off"
+    ],
+    "minimum_available_memory_kib": 14302920,
+    "write_errors": 0,
+    "export_errors": 0
+  },
+  "restart_observed": true,
+  "sampling_recovered_after_restart": true,
+  "clock_jump_guard_observed": true,
+  "independently_checked_clock_rebase": true,
+  "after_rebase": {
+    "fps": 7.6,
+    "camera": true,
+    "mqtt": true,
+    "write_errors": 0
+  },
+  "accepted_states": [
+    "standing"
+  ],
+  "first_actor_trial": "not accepted: insufficient lower-body evidence and restart/clock interruption",
+  "second_actor_trial": "standing and no-person observed; sitting not accepted; identity instability excluded by explicit user instruction",
+  "real_rule_csv_accepted": false,
+  "long_stability_accepted": false,
+  "privacy": "No real sampling timeline, identity labels, images, recordings, configuration or database included.",
+  "identity_policy": "single_person",
+  "old_raw_database_preserved": true,
+  "initial_new_csv_valid_rows": 0,
+  "initial_csv_read_by_existing_reader": true,
+  "deployed_module_sha256": "c4a9f3f1881201706699837e9a752ab531826fe087239e90ea0bc8e1c1bdab94"
+}
