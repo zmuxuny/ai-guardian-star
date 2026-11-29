@@ -75,5 +75,63 @@ class VoiceCoreTests(unittest.TestCase):
         self.assertTrue(ResourceGuard(7).update(7, 1024**3))
 
 
+class VoiceRuntimeTests(unittest.TestCase):
+    def test_urls_are_loopback_and_correct_scheme(self):
+        from tools.offline_voice_chat import validate_url
+        self.assertEqual(validate_url('http://127.0.0.1:18081', 'http'), 'http://127.0.0.1:18081')
+        for url in ['https://example.com', 'http://127.0.0.1@evil.test', 'http://0.0.0.0:1']:
+            with self.assertRaises(ValueError):
+                validate_url(url, 'http')
+
+    def test_muting_drops_old_and_current_audio(self):
+        from tools.offline_voice_chat import AudioInbox
+        q = AudioInbox()
+        q.put(pcm(1000))
+        q.mute()
+        q.put(pcm(1000))
+        self.assertIsNone(q.get(.001))
+        q.listen()
+        q.put(pcm(1000))
+        self.assertEqual(q.get(.001), pcm(1000))
+
+    def test_inbox_is_bounded_and_bad_frames_fail(self):
+        from tools.offline_voice_chat import AudioInbox
+        q = AudioInbox(max_frames=2)
+        for _ in range(4):
+            q.put(pcm(1000))
+        self.assertEqual(q.size(), 2)
+        with self.assertRaises(ValueError):
+            q.put(b'x')
+
+    def test_operator_or_socket_check_unknown_refuses_start(self):
+        from tools.offline_voice_board import check_exclusive
+        with self.assertRaises(RuntimeError):
+            check_exclusive(False, '')
+        with self.assertRaises(RuntimeError):
+            check_exclusive(True, None)
+        self.assertTrue(check_exclusive(True, ''))
+
+    def test_existing_tcp_session_refuses_start(self):
+        from tools.offline_voice_board import check_exclusive
+        with self.assertRaises(RuntimeError):
+            check_exclusive(True, '0 0 127.0.0.1:5000 127.0.0.1:1234')
+
+    def test_worker_deadline_terminates_owned_worker(self):
+        from tools.offline_voice_chat import BoundedWorker
+        with BoundedWorker('test_sleep', {}) as worker:
+            with self.assertRaises(TimeoutError):
+                worker.call('sleep', None, timeout=.05)
+            self.assertFalse(worker.process.is_alive())
+
+    def test_worker_normal_response(self):
+        from tools.offline_voice_chat import BoundedWorker
+        with BoundedWorker('test_echo', {}) as worker:
+            self.assertEqual(worker.call('echo', 3, timeout=5), 3)
+
+    def test_wrong_pid_ownership_does_not_signal(self):
+        from tools.offline_voice_board import owned_process
+        self.assertFalse(owned_process(1, '/missing-session'))
+
+
 if __name__ == '__main__':
     unittest.main()
