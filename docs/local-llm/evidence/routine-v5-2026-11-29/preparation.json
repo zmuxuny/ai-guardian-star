@@ -1,0 +1,156 @@
+{
+  "stage": "prepared",
+  "at": "2026-11-29T09:10:48.891618+08:00",
+  "session": "/root/guardian-llm-lab/20261129-routine-v5-01",
+  "backed_up_files": 62,
+  "sqlite_backups_verified": 1,
+  "backup_tar_sha256": "6ed61d544483fdc0c3f66bbb6e606a3cfced79ce9323967a1bafc97e6abd12b3",
+  "service_pid": 2627,
+  "service_state": "NRestarts=0\nActiveState=active",
+  "baseline": [
+    {
+      "at": "2026-11-29T09:09:53.683912+08:00",
+      "system_cpu_busy_percent": 8.738828202581926,
+      "mem_available_bytes": 14708838400,
+      "stats": {
+        "fps": 7.5,
+        "camera_connected": true,
+        "mqtt_connected": true,
+        "frame_count": 1797,
+        "care_mode": "off"
+      }
+    },
+    {
+      "at": "2026-11-29T09:09:58.699945+08:00",
+      "system_cpu_busy_percent": 9.474717722140403,
+      "mem_available_bytes": 14709841920,
+      "stats": {
+        "fps": 7.5,
+        "camera_connected": true,
+        "mqtt_connected": true,
+        "frame_count": 1835,
+        "care_mode": "off"
+      }
+    },
+    {
+      "at": "2026-11-29T09:10:03.712071+08:00",
+      "system_cpu_busy_percent": 7.930174563591023,
+      "mem_available_bytes": 14710362112,
+      "stats": {
+        "fps": 7.6,
+        "camera_connected": true,
+        "mqtt_connected": true,
+        "frame_count": 1873,
+        "care_mode": "off"
+      }
+    },
+    {
+      "at": "2026-11-29T09:10:08.746407+08:00",
+      "system_cpu_busy_percent": 7.964161274265804,
+      "mem_available_bytes": 14710386688,
+      "stats": {
+        "fps": 7.4,
+        "camera_connected": true,
+        "mqtt_connected": true,
+        "frame_count": 1911,
+        "care_mode": "off"
+      }
+    },
+    {
+      "at": "2026-11-29T09:10:13.767864+08:00",
+      "system_cpu_busy_percent": 7.768924302788845,
+      "mem_available_bytes": 14710628352,
+      "stats": {
+        "fps": 7.6,
+        "camera_connected": true,
+        "mqtt_connected": true,
+        "frame_count": 1948,
+        "care_mode": "off"
+      }
+    },
+    {
+      "at": "2026-11-29T09:10:18.776938+08:00",
+      "system_cpu_busy_percent": 8.20079522862823,
+      "mem_available_bytes": 14712958976,
+      "stats": {
+        "fps": 7.6,
+        "camera_connected": true,
+        "mqtt_connected": true,
+        "frame_count": 1986,
+        "care_mode": "off"
+      }
+    },
+    {
+      "at": "2026-11-29T09:10:23.784506+08:00",
+      "system_cpu_busy_percent": 6.379746835443038,
+      "mem_available_bytes": 14721224704,
+      "stats": {
+        "fps": 7.6,
+        "camera_connected": true,
+        "mqtt_connected": true,
+        "frame_count": 2024,
+        "care_mode": "off"
+      }
+    },
+    {
+      "at": "2026-11-29T09:10:28.805462+08:00",
+      "system_cpu_busy_percent": 6.582278481012659,
+      "mem_available_bytes": 14720192512,
+      "stats": {
+        "fps": 7.6,
+        "camera_connected": true,
+        "mqtt_connected": true,
+        "frame_count": 2061,
+        "care_mode": "off"
+      }
+    },
+    {
+      "at": "2026-11-29T09:10:33.816630+08:00",
+      "system_cpu_busy_percent": 6.284845413076533,
+      "mem_available_bytes": 14720708608,
+      "stats": {
+        "fps": 7.6,
+        "camera_connected": true,
+        "mqtt_connected": true,
+        "frame_count": 2099,
+        "care_mode": "off"
+      }
+    },
+    {
+      "at": "2026-11-29T09:10:38.827813+08:00",
+      "system_cpu_busy_percent": 6.51844365841334,
+      "mem_available_bytes": 14720450560,
+      "stats": {
+        "fps": 7.6,
+        "camera_connected": true,
+        "mqtt_connected": true,
+        "frame_count": 2137,
+        "care_mode": "off"
+      }
+    },
+    {
+      "at": "2026-11-29T09:10:43.854020+08:00",
+      "system_cpu_busy_percent": 6.376518218623482,
+      "mem_available_bytes": 14721482752,
+      "stats": {
+        "fps": 7.6,
+        "camera_connected": true,
+        "mqtt_connected": true,
+        "frame_count": 2175,
+        "care_mode": "off"
+      }
+    },
+    {
+      "at": "2026-11-29T09:10:48.886487+08:00",
+      "system_cpu_busy_percent": 8.741258741258742,
+      "mem_available_bytes": 14717861888,
+      "stats": {
+        "fps": 7.5,
+        "camera_connected": true,
+        "mqtt_connected": true,
+        "frame_count": 2212,
+        "care_mode": "off"
+      }
+    }
+  ]
+}

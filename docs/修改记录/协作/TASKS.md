@@ -99,7 +99,9 @@
 
 | T-20261128-05 | 查看个性化839edbe交付包并核对v5接口 | codex | wip/codex-20261128-personalization-handoff-review/zy@2f612e2；21测试与5类本机HTTP交叉验证通过；发现晚起窗口P2及已披露规则自动接线未完成；报告personalization-handoff-review-2026-11-28.md | 已完成（查看；仅本地记录，未修复/部署） | 2026-11-28 |
 
-| T-20261128-06 | 修正晚起窗口并接通规则CSV到模型HTTP，再隔离上板 | codex | wip/codex-20261128-personalization-rule-bridge；790c0c8/41e5158/a10d22b；170本机/独立复审通过，证据7f3cfe7/草稿PR #39，设备转发不可用未上板；报告personalization-rule-bridge-2026-11-28.md | 待验证（板端连接恢复后继续；草稿交付） | 2026-11-28 |
+| T-20261128-06 | 修正晚起窗口并接通规则CSV到模型HTTP，再隔离上板 | codex | wip/codex-20261128-personalization-rule-bridge；790c0c8/41e5158/a10d22b；170本机通过；11月29日恢复连接后完成板端88回归、三规则/真实1.5B/HTTP及故障恢复，后续见T-20261129-01与PR #39 | 已完成（本轮隔离联调；生产验收另列） | 2026-11-29 |
+
+| T-20261129-01 | 恢复PR #39板端隔离联调并复核真实1.5B和两模块HTTP证据 | codex | wip/codex-20261128-personalization-rule-bridge@460eb98；88板端回归/5评分场景+故障恢复/两端6结果一致；证据routine-v5-2026-11-29；证据重算/独立复核通过，更新PR #39 | 已完成（隔离联调；生产验收另列） | 2026-11-29 |
 
 ## 备注
 

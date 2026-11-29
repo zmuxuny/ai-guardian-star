@@ -1,0 +1,73 @@
+{
+  "synthetic": true,
+  "initial_readiness_seconds": 18.76428848100005,
+  "same_service_recovery_seconds": 24.062021439999967,
+  "cases": [
+    {
+      "alert_type": "late_wakeup",
+      "response": "unclear",
+      "prompts": 2,
+      "wall_seconds": 0.24200005500000543,
+      "model_calls": 0
+    },
+    {
+      "alert_type": "daytime_inactivity",
+      "response": "needs_help",
+      "prompts": 1,
+      "wall_seconds": 3.8179425289999926,
+      "model_calls": 1
+    },
+    {
+      "alert_type": "night_bathroom_stay",
+      "response": "needs_help",
+      "prompts": 1,
+      "wall_seconds": 0.02569940199998655,
+      "model_calls": 0
+    },
+    {
+      "alert_type": "late_wakeup",
+      "response": "ok",
+      "prompts": 1,
+      "wall_seconds": 0.024469031000023733,
+      "model_calls": 0
+    },
+    {
+      "alert_type": "night_bathroom_stay",
+      "response": "needs_help",
+      "prompts": 1,
+      "wall_seconds": 4.003447335000033,
+      "model_calls": 1
+    }
+  ],
+  "outage_failure_seconds": 0.02232235399998217,
+  "outage_rule_help_seconds": 0.024393404000022656,
+  "all_policy_sources": {
+    "rule": 5,
+    "model_advisory": 2,
+    "fallback": 1
+  },
+  "classification_calls": 3,
+  "warm_calls": 3,
+  "probe_calls": 2,
+  "all_backend_client_attempts": 8,
+  "help_tasks": 4,
+  "resource_samples": 36,
+  "max_sample_gap_seconds": 3.0181383909999795,
+  "baseline_fps_median": 7.6,
+  "formal_samples": 17,
+  "formal_mean_fps": 7.5058823529411764,
+  "minimum_available_gib": 13.600971221923828,
+  "peak_guardian_rss_mib": 549.12890625,
+  "peak_model_hwm_mib": 1166.52734375,
+  "final_service": {
+    "MainPID": "2627",
+    "NRestarts": "0",
+    "ActiveState": "active"
+  },
+  "final_stats": {
+    "fps": 7.6,
+    "camera_connected": true,
+    "mqtt_connected": true,
+    "care_mode": "off"
+  }
+}

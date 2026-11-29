@@ -1,0 +1,42 @@
+{
+  "uploads_verified": 30,
+  "production_files_verified": 62,
+  "service": {
+    "MainPID": "2627",
+    "NRestarts": "0",
+    "ActiveState": "active"
+  },
+  "stats": {
+    "fps": 7.4,
+    "camera_connected": true,
+    "mqtt_connected": true,
+    "care_mode": "off"
+  },
+  "model_port_closed": true,
+  "databases": {
+    "model": {
+      "events": 6,
+      "results": 6,
+      "help_tasks": 0,
+      "outbox": 6,
+      "responses": {
+        "ok": 1,
+        "needs_help": 4,
+        "unclear": 1
+      },
+      "pending_outbox": 0
+    },
+    "personalization": {
+      "events": 6,
+      "results": 6,
+      "help_tasks": 4,
+      "outbox": 6,
+      "responses": {
+        "ok": 1,
+        "needs_help": 4,
+        "unclear": 1
+      },
+      "pending_outbox": 0
+    }
+  }
+}
