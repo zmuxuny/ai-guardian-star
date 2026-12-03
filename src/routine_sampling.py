@@ -15,7 +15,7 @@ from datetime import datetime, timezone, timedelta
 
 LOCAL_TZ = timezone(timedelta(hours=8))
 STATES = ('standing', 'sitting', 'lying')
-POSE_ALGORITHM = 2
+POSE_ALGORITHM = 3
 MAX_BOOT_GAP_SECONDS = 300
 
 
@@ -60,33 +60,45 @@ def classify_pose(alert):
         thigh = [hip[i]-knee[i] for i in (0, 1)]
         shin = [ankle[i]-knee[i] for i in (0, 1)]
         lengths = [math.hypot(*v) for v in (torso, thigh, shin)]
-        if min(lengths) < 5:
+        if min(lengths[0], lengths[2]) < 5:
             return 'unknown'
-        angle = math.degrees(math.acos(max(-1, min(1, sum(a*b for a,b in zip(thigh,shin))/(lengths[1]*lengths[2])))))
+        # A frontal seated thigh may project to a point; its knee angle is then
+        # undefined. Keep that case out of angle-based standing/side/lying rules.
+        angle = (math.degrees(math.acos(max(-1, min(1, sum(a*b for a,b in zip(thigh,shin))/(lengths[1]*lengths[2])))))
+                 if lengths[1] >= 5 else None)
         vertical = torso[1] > 0 and abs(torso[0]) <= .6*torso[1]
         evidence = set()
-        if (abs(torso[0]) >= 2*abs(torso[1]) and angle >= 150
+        if (angle is not None and abs(torso[0]) >= 2*abs(torso[1]) and angle >= 150
                 and abs(thigh[0]) >= 2*abs(thigh[1]) and abs(shin[0]) >= 2*abs(shin[1])
                 and torso[0] * (knee[0]-hip[0]) > 0):
             evidence.add('lying')
-        if (vertical and .15 <= lengths[1]/lengths[2] <= .55
+        if (vertical and lengths[1]/lengths[2] <= .55
               and .65 <= lengths[2]/lengths[0] <= 1.5
-              and .05*lengths[0] <= knee[1]-hip[1] <= .6*lengths[0]
+              and -.15*lengths[0] <= knee[1]-hip[1] <= .6*lengths[0]
               and shin[1] > 0 and abs(shin[0]) <= .3*shin[1]):
             # Frontal sitting foreshortens the projected thigh. A straight-looking
             # knee alone cannot distinguish this from standing; require the short
             # thigh and long, vertical lower leg on both sides instead.
             evidence.add('frontal_sitting')
-        if (vertical and angle >= 155 and knee[1] > hip[1] and ankle[1] > knee[1]
+        if (angle is not None and vertical and angle >= 155 and knee[1] > hip[1] and ankle[1] > knee[1]
               and lengths[1]/lengths[2] >= .7
               and abs(knee[0]-hip[0]) <= .6*(knee[1]-hip[1])
               and abs(ankle[0]-knee[0]) <= .6*(ankle[1]-knee[1])):
             evidence.add('standing')
-        if vertical and 65 <= angle <= 120 and abs(thigh[0]) >= abs(thigh[1]):
+        if angle is not None and vertical and 65 <= angle <= 120 and abs(thigh[0]) >= abs(thigh[1]):
             evidence.add('side_sitting')
+        if (angle is not None and vertical and 45 <= angle < 65
+                and thigh[1] > 0 and abs(thigh[0]) >= 2*thigh[1]
+                and shin[1] > 0 and abs(shin[0]) <= .3*shin[1]
+                and .7 <= lengths[1]/lengths[2] <= 1.4
+                and .65 <= lengths[2]/lengths[0] <= 1.5):
+            # Knees above the hips (e.g. a low seat) project an acute knee angle.
+            # Require this distinct evidence on both sides; do not widen the
+            # generic side-sitting angle range or mix it with frontal evidence.
+            evidence.add('raised_knee_sitting')
         sides.append(evidence)
     common = sides[0] & sides[1]
-    if common & {'frontal_sitting', 'side_sitting'}:
+    if common & {'frontal_sitting', 'side_sitting', 'raised_knee_sitting'}:
         return 'sitting'
     if common == {'standing'}:
         return 'standing'
