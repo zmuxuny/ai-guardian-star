@@ -87,6 +87,21 @@ class RouteClassifier:
             self.blocked.discard(peer)
             self.next_sequence.pop(peer, None)
 
+    def observe_video(self, peer, payload, client_sequence):
+        # Bootstrap a pre-existing server MJPEG stream without resetting it.
+        # The ACK anchors expected client sequence; any later upgrade is denied.
+        signature = b'--frame\r\nContent-Type: image/jpeg\r\n\r\n\xff\xd8'
+        if signature not in payload:
+            return
+        with self.lock:
+            if peer in self.blocked or peer in self.pending:
+                return
+            if len(self.next_sequence) > 256:
+                raise RuntimeError('too many observed connections')
+            if peer not in self.next_sequence:
+                self.next_sequence[peer] = client_sequence
+                self.safe.add(peer)
+
     def safe_peers(self):
         with self.lock:
             return set(self.safe)
@@ -107,14 +122,22 @@ class AudioRouteObserver:
             try:
                 packet = self.socket.recv(65536)
                 ip_len = (packet[0] & 15) * 4
-                if len(packet) < ip_len + 20 or int.from_bytes(packet[ip_len + 2:ip_len + 4], 'big') != 5000:
+                if len(packet) < ip_len + 20:
+                    continue
+                src = int.from_bytes(packet[ip_len:ip_len + 2], 'big')
+                dst = int.from_bytes(packet[ip_len + 2:ip_len + 4], 'big')
+                header = ip_len + (packet[ip_len + 12] >> 4) * 4
+                payload = packet[header:]
+                if src == 5000:
+                    peer = socket.inet_ntoa(packet[16:20]) + ':' + str(dst)
+                    self.routes.observe_video(peer, payload, client_sequence=int.from_bytes(packet[ip_len + 8:ip_len + 12], 'big'))
+                    continue
+                if dst != 5000:
                     continue
                 peer = socket.inet_ntoa(packet[12:16]) + ':' + str(int.from_bytes(packet[ip_len:ip_len + 2], 'big'))
                 flags = packet[ip_len + 13]
                 if flags & 7:  # SYN, FIN or RST invalidates prior use of the same tuple.
                     self.routes.remove(peer)
-                header = ip_len + (packet[ip_len + 12] >> 4) * 4
-                payload = packet[header:]
                 if payload:
                     self.routes.feed(peer, payload, sequence=int.from_bytes(packet[ip_len + 4:ip_len + 8], 'big'))
             except socket.timeout:
