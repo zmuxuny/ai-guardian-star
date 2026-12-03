@@ -22,12 +22,135 @@ def socket_state():
                                    text=True, timeout=3).strip()
 
 
-def check_exclusive(operator_ready, state):
+def check_exclusive(operator_ready, state, safe_peers=()):
     if not operator_ready or state is None:
         raise RuntimeError('operator and socket checks required')
-    if state.strip():
-        raise RuntimeError('existing audio-server TCP connection: close monitoring pages and intercom')
+    for line in state.splitlines():
+        if len(line.split()) != 4 or line.split()[3] not in safe_peers:
+            raise RuntimeError('unclassified or intercom TCP connection')
     return True
+
+
+class RouteClassifier:
+    """Bounded transient HTTP metadata; unknown/upgrade traffic stays denied."""
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.safe = set()
+        self.pending = {}
+        self.blocked = set()
+        self.next_sequence = {}
+
+    def feed(self, peer, payload, sequence=None):
+        with self.lock:
+            if peer in self.blocked:
+                return
+            if sequence is not None:
+                expected = self.next_sequence.get(peer, sequence)
+                distance = (sequence - expected) & 0xffffffff
+                if distance:
+                    old_bytes = (expected - sequence) & 0xffffffff
+                    if distance >= 0x80000000 and old_bytes >= len(payload):
+                        return  # Complete retransmission carries no new bytes.
+                    self.safe.discard(peer)
+                    self.blocked.add(peer)  # Gap/overlap cannot prove HTTP boundaries.
+                    return
+                self.next_sequence[peer] = (sequence + len(payload)) & 0xffffffff
+            self.safe.discard(peer)
+            data = self.pending.pop(peer, b'') + payload
+            if len(self.next_sequence) + len(self.blocked) > 256:
+                raise RuntimeError('too many observed connections')
+            if not data.startswith(b'GET ') and not b'GET '.startswith(data):
+                self.blocked.add(peer)
+                return
+            line = data.split(b'\r\n', 1)[0]
+            if b'\r\n\r\n' not in data:
+                if len(data) <= 4096:
+                    self.pending[peer] = data
+                else:
+                    self.blocked.add(peer)
+                return
+            headers, extra = data.split(b'\r\n\r\n', 1)
+            if extra or b'upgrade' in headers.lower() or b'content-length:' in headers.lower() or b'transfer-encoding:' in headers.lower():
+                self.blocked.add(peer)
+                return
+            parts = line.split(b' ')
+            if (len(parts) == 3 and parts[0] == b'GET' and parts[2] in {b'HTTP/1.0', b'HTTP/1.1'}
+                    and parts[1].split(b'?', 1)[0] in {b'/', b'/api/stats', b'/video_feed', b'/video_frame'}):
+                self.safe.add(peer)
+            else:
+                self.blocked.add(peer)
+
+    def remove(self, peer):
+        with self.lock:
+            self.safe.discard(peer)
+            self.pending.pop(peer, None)
+            self.blocked.discard(peer)
+            self.next_sequence.pop(peer, None)
+
+    def safe_peers(self):
+        with self.lock:
+            return set(self.safe)
+
+
+class AudioRouteObserver:
+    def __init__(self):
+        self.routes = RouteClassifier()
+        self.stop = threading.Event()
+        self.error = None
+        self.socket = socket.socket(socket.AF_INET, socket.SOCK_RAW, socket.IPPROTO_TCP)
+        self.socket.settimeout(.2)
+        self.thread = threading.Thread(target=self._run, daemon=True)
+        self.thread.start()
+
+    def _run(self):
+        while not self.stop.is_set():
+            try:
+                packet = self.socket.recv(65536)
+                ip_len = (packet[0] & 15) * 4
+                if len(packet) < ip_len + 20 or int.from_bytes(packet[ip_len + 2:ip_len + 4], 'big') != 5000:
+                    continue
+                peer = socket.inet_ntoa(packet[12:16]) + ':' + str(int.from_bytes(packet[ip_len:ip_len + 2], 'big'))
+                flags = packet[ip_len + 13]
+                if flags & 7:  # SYN, FIN or RST invalidates prior use of the same tuple.
+                    self.routes.remove(peer)
+                header = ip_len + (packet[ip_len + 12] >> 4) * 4
+                payload = packet[header:]
+                if payload:
+                    self.routes.feed(peer, payload, sequence=int.from_bytes(packet[ip_len + 4:ip_len + 8], 'big'))
+            except socket.timeout:
+                continue
+            except Exception as error:
+                self.error = type(error).__name__
+                return
+
+    def safe_peers(self):
+        if self.error is not None or not self.thread.is_alive():
+            raise RuntimeError('audio route observation unavailable')
+        return self.routes.safe_peers()
+
+    def close(self):
+        self.stop.set()
+        self.thread.join(1)
+        self.socket.close()
+
+
+def await_exclusive(operator_ready, timeout=40):
+    if not operator_ready:
+        raise RuntimeError('operator confirmation required')
+    observer = AudioRouteObserver()
+    deadline = time.monotonic() + timeout
+    try:
+        while True:
+            try:
+                check_exclusive(operator_ready, socket_state(), observer.safe_peers())
+                return observer
+            except RuntimeError:
+                if time.monotonic() >= deadline:
+                    raise
+                time.sleep(.25)
+    except BaseException:
+        observer.close()
+        raise
 
 
 def owned_process(pid, session):
@@ -76,11 +199,12 @@ def available_memory():
 
 
 class TrialMonitor:
-    def __init__(self, stop, errors):
+    def __init__(self, stop, errors, routes=None):
         self.stop, self.errors = stop, errors
         self.samples = []
         self.own_port = None
         self.thread = self.udp = None
+        self.routes = routes
 
     def start(self):
         initial = stats()
@@ -106,8 +230,10 @@ class TrialMonitor:
                     if len(packet) >= header + 4 and int.from_bytes(packet[header + 2:header + 4], 'big') == 8888:
                         raise RuntimeError('UDP intercom active')
                 state = socket_state()
+                safe = self.routes.safe_peers() if self.routes is not None else set()
                 for line in state.splitlines():
-                    if self.own_port is None or not line.split()[3].endswith(':' + str(self.own_port)):
+                    peer = line.split()[3]
+                    if peer not in safe and (self.own_port is None or peer != '127.0.0.1:' + str(self.own_port)):
                         raise RuntimeError('concurrent TCP audio connection')
                 d = stats()
                 d['available'] = available_memory()
@@ -214,16 +340,16 @@ def trial(session, seconds, operator_ready=False, prompt_only=False):
     from tools.offline_voice_chat import run
     root = Path(session).resolve()
     config = json.loads((root / 'config.json').read_text())
-    check_exclusive(operator_ready, socket_state())
-    before = verify(root)
-    if not before['production_files_equal'] or not before['service_equal']:
-        raise RuntimeError('production snapshot drift')
-    baseline = stats()
-    guard = ResourceGuard(float(baseline['fps']))
-    initial_service = service()
+    routes = await_exclusive(operator_ready)
     process = None
     signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
     try:
+        before = verify(root)
+        if not before['production_files_equal'] or not before['service_equal']:
+            raise RuntimeError('production snapshot drift')
+        baseline = stats()
+        guard = ResourceGuard(float(baseline['fps']))
+        initial_service = service()
         if not baseline['camera_connected'] or baseline['care_mode'] != 'off':
             raise RuntimeError('production preflight')
         if not prompt_only:
@@ -245,8 +371,9 @@ def trial(session, seconds, operator_ready=False, prompt_only=False):
                 if time.monotonic() >= end:
                     raise TimeoutError('model loading deadline')
                 time.sleep(1)
-        return run(config, seconds, operator_ready, prompt_only)
+        return run(config, seconds, operator_ready, prompt_only, routes=routes)
     finally:
+        routes.close()
         if process is not None and process.poll() is None:
             process.terminate()
             try:

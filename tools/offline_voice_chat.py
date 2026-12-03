@@ -189,9 +189,9 @@ class BoundedWorker:
         self.close()
 
 
-def run(config, seconds=180, operator_ready=False, prompt_only=False):
+def run(config, seconds=180, operator_ready=False, prompt_only=False, routes=None):
     import websocket
-    from tools.offline_voice_board import TrialMonitor, check_exclusive, socket_state
+    from tools.offline_voice_board import TrialMonitor, check_exclusive, socket_state, await_exclusive
     validate_url(config['audio_url'], 'ws')
     validate_url(config['model_url'], 'http')
     if not 1 <= seconds <= 600:
@@ -205,7 +205,10 @@ def run(config, seconds=180, operator_ready=False, prompt_only=False):
     inbox = AudioInbox()
     errors, rows = [], []
     ws = receiver = None
-    monitor = TrialMonitor(stop, errors)
+    owned_routes = routes is None
+    if owned_routes:
+        routes = await_exclusive(operator_ready)
+    monitor = TrialMonitor(stop, errors, routes)
     started = time.monotonic()
     workers = []
     def event(stage, **values):
@@ -225,7 +228,7 @@ def run(config, seconds=180, operator_ready=False, prompt_only=False):
         stop.wait(.7)
         inbox.listen()
     try:
-        check_exclusive(operator_ready, socket_state())
+        check_exclusive(operator_ready, socket_state(), routes.safe_peers())
         inbox.mute()
         ws = websocket.create_connection(config['audio_url'], timeout=2, http_proxy_host=None)
         ws.settimeout(.5)
@@ -317,6 +320,8 @@ def run(config, seconds=180, operator_ready=False, prompt_only=False):
         for worker in workers:
             worker.close()
         monitor.close()
+        if owned_routes:
+            routes.close()
         # Only anonymous event/length/timing metadata is persisted.
         Path(config['summary']).write_text(json.dumps({'rows': rows, 'errors': errors,
                                                       'monitor': monitor.samples}, indent=2), encoding='utf-8')

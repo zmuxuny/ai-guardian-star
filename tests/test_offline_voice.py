@@ -76,6 +76,52 @@ class VoiceCoreTests(unittest.TestCase):
 
 
 class VoiceRuntimeTests(unittest.TestCase):
+    def test_only_observed_readonly_route_can_share_audio_server(self):
+        from tools.offline_voice_board import RouteClassifier, check_exclusive
+        routes = RouteClassifier()
+        peer = '127.0.0.1:1234'
+        state = '0 0 127.0.0.1:5000 ' + peer
+        with self.assertRaises(RuntimeError):
+            check_exclusive(True, state, routes.safe_peers())
+        routes.feed(peer, b'GET /video_feed HTTP/1.1\r\nHost: localhost\r\n\r\n')
+        self.assertTrue(check_exclusive(True, state, routes.safe_peers()))
+        routes.feed(peer, b'GET /ws/intercom HTTP/1.1\r\n')
+        with self.assertRaises(RuntimeError):
+            check_exclusive(True, state, routes.safe_peers())
+
+    def test_fragmented_get_and_reused_peer_are_not_blindly_trusted(self):
+        from tools.offline_voice_board import RouteClassifier
+        routes = RouteClassifier()
+        routes.feed('p', b'GE')
+        self.assertEqual(routes.safe_peers(), set())
+        routes.feed('p', b'T /api/stats HTTP/1.1\r\n\r\n')
+        self.assertEqual(routes.safe_peers(), {'p'})
+        routes.remove('p')
+        self.assertEqual(routes.safe_peers(), set())
+
+    def test_pipeline_or_replayed_old_get_cannot_restore_unsafe_peer(self):
+        from tools.offline_voice_board import RouteClassifier
+        good = b'GET / HTTP/1.1\r\n\r\n'
+        bad = b'GET /ws/intercom HTTP/1.1\r\n\r\n'
+        r = RouteClassifier()
+        r.feed('p', good + bad)
+        self.assertEqual(r.safe_peers(), set())
+        r.remove('p')
+        r.feed('p', good)
+        r.feed('p', bad)
+        r.feed('p', good)
+        self.assertEqual(r.safe_peers(), set())
+
+    def test_tcp_gap_is_untrusted_and_duplicate_is_ignored(self):
+        from tools.offline_voice_board import RouteClassifier
+        good = b'GET / HTTP/1.1\r\n\r\n'
+        r = RouteClassifier()
+        r.feed('p', good, sequence=100)
+        r.feed('p', good, sequence=100)
+        self.assertEqual(r.safe_peers(), {'p'})
+        r.feed('p', good, sequence=1000)
+        self.assertEqual(r.safe_peers(), set())
+
     def test_stop_checks_process_start_time_to_prevent_pid_reuse(self):
         from tools.offline_voice_board import stop_trial
         from unittest.mock import Mock, patch
