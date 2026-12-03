@@ -76,6 +76,30 @@ class VoiceCoreTests(unittest.TestCase):
 
 
 class VoiceRuntimeTests(unittest.TestCase):
+    def test_stop_checks_process_start_time_to_prevent_pid_reuse(self):
+        from tools.offline_voice_board import stop_trial
+        from unittest.mock import Mock, patch
+        from pathlib import Path
+        signaler = Mock()
+        record = '{"pid": 123, "start": "100"}'
+        with patch.object(Path, 'read_text', return_value=record), \
+                patch('tools.offline_voice_board.owned_process', return_value=True), \
+                patch('tools.offline_voice_board.process_start_time', return_value='101'):
+            self.assertFalse(stop_trial('/session', signaler))
+        signaler.assert_not_called()
+
+    def test_stop_only_signals_matching_trial(self):
+        from tools.offline_voice_board import stop_trial
+        from unittest.mock import Mock, patch
+        from pathlib import Path
+        import signal
+        signaler = Mock()
+        with patch.object(Path, 'read_text', return_value='{"pid": 123, "start": "100"}'), \
+                patch('tools.offline_voice_board.owned_process', return_value=True), \
+                patch('tools.offline_voice_board.process_start_time', return_value='100'):
+            self.assertTrue(stop_trial('/session', signaler))
+        signaler.assert_called_once_with(123, signal.SIGTERM)
+
     def test_asr_timeout_rebuilds_worker_and_requests_repeat(self):
         from tools.offline_voice_chat import recognize_or_recover
         class Worker:

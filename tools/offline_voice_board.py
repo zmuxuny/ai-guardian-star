@@ -33,8 +33,26 @@ def check_exclusive(operator_ready, state):
 def owned_process(pid, session):
     try:
         command = Path('/proc/%d/cmdline' % pid).read_bytes().split(b'\0')
-        return pid > 1 and any(str(Path(session).resolve()).encode() in arg for arg in command)
-    except OSError:
+        index = command.index(b'--session')
+        return (pid > 1 and b'tools.offline_voice_board' in command and b'trial' in command
+                and command[index + 1] == str(Path(session).resolve()).encode())
+    except (OSError, ValueError, IndexError):
+        return False
+
+
+def process_start_time(pid):
+    return Path('/proc/%d/stat' % pid).read_text().rpartition(')')[2].split()[19]
+
+
+def stop_trial(session, signaler=os.kill):
+    try:
+        record = json.loads((Path(session) / 'trial-pid.json').read_text())
+        pid = int(record['pid'])
+        if not owned_process(pid, session) or process_start_time(pid) != record['start']:
+            return False
+        signaler(pid, signal.SIGTERM)
+        return True
+    except (OSError, ValueError, KeyError):
         return False
 
 
@@ -241,13 +259,17 @@ def trial(session, seconds, operator_ready=False, prompt_only=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('operation', choices=['prepare', 'check', 'trial'])
+    parser.add_argument('operation', choices=['prepare', 'check', 'trial', 'stop'])
     parser.add_argument('--session', required=True)
     parser.add_argument('--seconds', type=int, default=180)
     parser.add_argument('--operator-ready', action='store_true')
     parser.add_argument('--prompt-only', action='store_true')
     args = parser.parse_args()
+    if args.operation == 'stop':
+        print(json.dumps({'stop_signalled': stop_trial(args.session)}))
+        return
     if args.operation == 'trial':
+        (Path(args.session) / 'trial-pid.json').write_text(json.dumps({'pid': os.getpid(), 'start': process_start_time(os.getpid())}))
         result = trial(args.session, args.seconds, args.operator_ready, args.prompt_only)
         raise SystemExit(1 if result['errors'] else 0)
     print(json.dumps(snapshot(args.session) if args.operation == 'prepare' else verify(args.session)))
