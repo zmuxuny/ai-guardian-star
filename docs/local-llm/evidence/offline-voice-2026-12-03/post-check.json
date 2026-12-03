@@ -1,0 +1,9 @@
+{
+  "production_files_equal": true,
+  "service_equal": true,
+  "stats": {
+    "fps": 7.5,
+    "camera_connected": true,
+    "care_mode": "off"
+  }
+}

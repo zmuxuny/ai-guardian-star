@@ -1,0 +1,6 @@
+{
+  "src/offline_voice_core.py": "21262b9401daece10167df8446355cf5e03e2c3d7ac8e38a03f3ef830c43491b",
+  "tools/offline_voice_chat.py": "ed191e38fd716e0897580bfadf0ad7c8ffc7bee8e16e501f1bcf975102d14e58",
+  "tools/offline_voice_board.py": "2f47966c8cc9051f84e3d9e932fd1262fb022dfdef67d6995b4a477b5c176f9e",
+  "tests/test_offline_voice.py": "1730e1fa827d23aaddfe88e6b4781e461ec5f74c006232baa9bbaea03f82ecd1"
+}

@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-03",
+  "readiness_audio": "heard_clear",
+  "first_live_answer": "heard_basically_relevant",
+  "raw_audio_saved": false,
+  "live_transcript_saved": false,
+  "final_two_answers": "basically_relevant",
+  "context_followup": "user_confirmed_normal",
+  "voice_stop": "observed_in_anonymous_events"
+}

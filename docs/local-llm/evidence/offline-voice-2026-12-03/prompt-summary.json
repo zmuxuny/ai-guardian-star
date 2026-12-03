@@ -1,0 +1,147 @@
+{
+  "rows": [
+    {
+      "stage": "speech_ready",
+      "elapsed": 6.473
+    },
+    {
+      "stage": "synthesized",
+      "elapsed": 16.508,
+      "seconds": 10.035,
+      "frames": 205
+    },
+    {
+      "stage": "listening",
+      "elapsed": 21.377
+    }
+  ],
+  "errors": [],
+  "monitor": [
+    {
+      "fps": 7.4,
+      "camera_connected": true,
+      "care_mode": "off",
+      "available": 14693781504
+    },
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "care_mode": "off",
+      "available": 14599311360
+    },
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "care_mode": "off",
+      "available": 14599311360
+    },
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "care_mode": "off",
+      "available": 14540992512
+    },
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "care_mode": "off",
+      "available": 14525251584
+    },
+    {
+      "fps": 7.4,
+      "camera_connected": true,
+      "care_mode": "off",
+      "available": 14525255680
+    },
+    {
+      "fps": 7.4,
+      "camera_connected": true,
+      "care_mode": "off",
+      "available": 14523191296
+    },
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "care_mode": "off",
+      "available": 14514159616
+    },
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "care_mode": "off",
+      "available": 14492217344
+    },
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "care_mode": "off",
+      "available": 14487568384
+    },
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "care_mode": "off",
+      "available": 14487568384
+    },
+    {
+      "fps": 7.4,
+      "camera_connected": true,
+      "care_mode": "off",
+      "available": 14487568384
+    },
+    {
+      "fps": 7.4,
+      "camera_connected": true,
+      "care_mode": "off",
+      "available": 14487310336
+    },
+    {
+      "fps": 7.5,
+      "camera_connected": true,
+      "care_mode": "off",
+      "available": 14485729280
+    },
+    {
+      "fps": 7.5,
+      "camera_connected": true,
+      "care_mode": "off",
+      "available": 14487060480
+    },
+    {
+      "fps": 7.5,
+      "camera_connected": true,
+      "care_mode": "off",
+      "available": 14487117824
+    },
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "care_mode": "off",
+      "available": 14486601728
+    },
+    {
+      "fps": 7.4,
+      "camera_connected": true,
+      "care_mode": "off",
+      "available": 14486601728
+    },
+    {
+      "fps": 7.4,
+      "camera_connected": true,
+      "care_mode": "off",
+      "available": 14486073344
+    },
+    {
+      "fps": 7.4,
+      "camera_connected": true,
+      "care_mode": "off",
+      "available": 14485778432
+    },
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "care_mode": "off",
+      "available": 14485544960
+    }
+  ]
+}

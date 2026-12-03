@@ -1,0 +1,8 @@
+{
+  "load_seconds": 6.318738906999897,
+  "tts_seconds": 9.68849461100001,
+  "tts_frames": 195,
+  "asr_seconds": 0.7312567970000146,
+  "synthetic_asr_chars": 25,
+  "synthetic_asr_text": "对我做了介绍那么我想说的是大家如果对我的研究感兴趣"
+}

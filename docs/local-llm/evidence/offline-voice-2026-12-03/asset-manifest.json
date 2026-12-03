@@ -1,0 +1,117 @@
+[
+  {
+    "group": "asr",
+    "file": "encoder-epoch-99-avg-1.int8.onnx",
+    "url": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-zh-14M-2023-02-23/resolve/204ad334e2e683fd295359930cc16fc0432a23ac/encoder-epoch-99-avg-1.int8.onnx",
+    "bytes": 21621684,
+    "sha256": "1c556ea57cec304e55ec4b72e52c1cc098bb01476ed7d90f3de939fe126487b1"
+  },
+  {
+    "group": "asr",
+    "file": "decoder-epoch-99-avg-1.onnx",
+    "url": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-zh-14M-2023-02-23/resolve/204ad334e2e683fd295359930cc16fc0432a23ac/decoder-epoch-99-avg-1.onnx",
+    "bytes": 7509745,
+    "sha256": "5ee0f03a2768ff1d5c83ef3a493243c7935d316cd41280037b14783a3467cc78"
+  },
+  {
+    "group": "asr",
+    "file": "joiner-epoch-99-avg-1.int8.onnx",
+    "url": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-zh-14M-2023-02-23/resolve/204ad334e2e683fd295359930cc16fc0432a23ac/joiner-epoch-99-avg-1.int8.onnx",
+    "bytes": 1795562,
+    "sha256": "a7cf9d82757bdcf786059454495a9ca95e4bd7347f72473fc08d794475c36169"
+  },
+  {
+    "group": "asr",
+    "file": "tokens.txt",
+    "url": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-zh-14M-2023-02-23/resolve/204ad334e2e683fd295359930cc16fc0432a23ac/tokens.txt",
+    "bytes": 48697,
+    "sha256": "8b294db9045d6e5f94647f4c1eec1af4da143a75053c399611444b378ff966ac"
+  },
+  {
+    "group": "asr",
+    "file": "README.md",
+    "url": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-zh-14M-2023-02-23/resolve/204ad334e2e683fd295359930cc16fc0432a23ac/README.md",
+    "bytes": 226,
+    "sha256": "515751f07faad368f0863ae41773ff09635eba5920122d549abb8e45d5c88282"
+  },
+  {
+    "group": "asr",
+    "file": "test_wavs/0.wav",
+    "url": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-zh-14M-2023-02-23/resolve/204ad334e2e683fd295359930cc16fc0432a23ac/test_wavs/0.wav",
+    "bytes": 179646,
+    "sha256": "668bf8df51a10027b84d5d8816a1ce11ae93545538dc05cfe2aa6811d399c250"
+  },
+  {
+    "group": "tts",
+    "file": "vits-aishell3.int8.onnx",
+    "url": "https://huggingface.co/csukuangfj/vits-zh-aishell3/resolve/ae95e353daa4b3fa413d5ec298532a1ae37300cc/vits-aishell3.int8.onnx",
+    "bytes": 39870124,
+    "sha256": "5ef667dbbe0795688da93d779828cf38e6ad8ef8e82aa7dc5804873a50556057"
+  },
+  {
+    "group": "tts",
+    "file": "tokens.txt",
+    "url": "https://huggingface.co/csukuangfj/vits-zh-aishell3/resolve/ae95e353daa4b3fa413d5ec298532a1ae37300cc/tokens.txt",
+    "bytes": 1671,
+    "sha256": "50b45a7b7de1752fd3c7b4755661c285f1547f59186eca2281089a81307ad953"
+  },
+  {
+    "group": "tts",
+    "file": "lexicon.txt",
+    "url": "https://huggingface.co/csukuangfj/vits-zh-aishell3/resolve/ae95e353daa4b3fa413d5ec298532a1ae37300cc/lexicon.txt",
+    "bytes": 2042943,
+    "sha256": "ab2e61d357551e7b24ddd965d924aca784c20165ff58c150794e539c6b5e9e35"
+  },
+  {
+    "group": "tts",
+    "file": "date.fst",
+    "url": "https://huggingface.co/csukuangfj/vits-zh-aishell3/resolve/ae95e353daa4b3fa413d5ec298532a1ae37300cc/date.fst",
+    "bytes": 59154,
+    "sha256": "eb8aa079ae3cb81d8f4404992f39d61a0cb990947512b5b8d1e54d1f6980e718"
+  },
+  {
+    "group": "tts",
+    "file": "number.fst",
+    "url": "https://huggingface.co/csukuangfj/vits-zh-aishell3/resolve/ae95e353daa4b3fa413d5ec298532a1ae37300cc/number.fst",
+    "bytes": 64482,
+    "sha256": "743f402181fcfebf76cc2f0546b71fa26476e626fbe4e460fb7b4c3a7a8bd5bd"
+  },
+  {
+    "group": "tts",
+    "file": "phone.fst",
+    "url": "https://huggingface.co/csukuangfj/vits-zh-aishell3/resolve/ae95e353daa4b3fa413d5ec298532a1ae37300cc/phone.fst",
+    "bytes": 88630,
+    "sha256": "1ac2b6fa56b1442320c4de7db08353bab8963a2b57f365eebcdd3a2d3562f8d7"
+  },
+  {
+    "group": "tts",
+    "file": "README.md",
+    "url": "https://huggingface.co/csukuangfj/vits-zh-aishell3/resolve/ae95e353daa4b3fa413d5ec298532a1ae37300cc/README.md",
+    "bytes": 502,
+    "sha256": "82141565befb068d6599b64745b111964c5b8c8cba6cb172cb97faf69c3e4ce2"
+  },
+  {
+    "group": "wheels",
+    "file": "numpy-1.26.4-cp310-cp310-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+    "bytes": 14219016,
+    "sha256": "d209d8969599b27ad20994c8e41936ee0964e6da07478d6c35016bc386b66ad4"
+  },
+  {
+    "group": "wheels",
+    "file": "sherpa_onnx-2.0.3-cp310-cp310-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+    "bytes": 4406416,
+    "sha256": "2d04f1d1f70f87442305ba8ec3fb932eec572bd5105764e62939240c8639e289"
+  },
+  {
+    "group": "wheels",
+    "file": "sherpa_onnx_core-2.0.3-py3-none-manylinux2014_aarch64.whl",
+    "bytes": 13629580,
+    "sha256": "6db4c9e70d49ba38f4cd54c121a05bb63b6085b42867216086144e445ac603c1"
+  },
+  {
+    "group": "wheels",
+    "file": "websocket_client-1.9.0-py3-none-any.whl",
+    "bytes": 82616,
+    "sha256": "af248a825037ef591efbf6ed20cc5faa03d3b47b9e5a2230a529eeee1c1fc3ef"
+  }
+]
