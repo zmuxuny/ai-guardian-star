@@ -1,8 +1,11 @@
 """Explicit, bounded, local-only voice trial. No transcript or recording files."""
 import argparse
+import array
 import ipaddress
 import json
+import math
 import multiprocessing
+import os
 from pathlib import Path
 import queue
 import signal
@@ -30,11 +33,15 @@ class AudioInbox:
         self.queue = queue.Queue(maxsize=max_frames)
         self.lock = threading.Lock()
         self.muted = False
+        self.noise_levels = []
 
     def put(self, data):
         if not isinstance(data, bytes) or not data or len(data) % 2 or len(data) > 19200:
             raise ValueError('invalid incoming PCM')
         with self.lock:
+            if len(self.noise_levels) < 50:
+                samples = array.array('h', data)
+                self.noise_levels.append(math.sqrt(sum(x * x for x in samples) / len(samples)))
             if self.muted:
                 return
             if self.queue.full():
@@ -62,6 +69,13 @@ class AudioInbox:
     def size(self):
         return self.queue.qsize()
 
+    def noise_threshold(self, base=400):
+        with self.lock:
+            if not self.noise_levels:
+                return base
+            levels = sorted(self.noise_levels)
+            return round(max(base, min(4000, levels[len(levels) // 4] * 2.5)))
+
 
 def recognize_samples(recognizer, samples, tail):
     stream = recognizer.create_stream()
@@ -86,6 +100,8 @@ def recognize_or_recover(worker, audio, restart):
 def _worker(connection, kind, config):
     try:
         if kind == 'speech':
+            if hasattr(os, 'nice'):
+                os.nice(10)
             import numpy as np
             import sherpa_onnx as sherpa
             asr, tts = Path(config['asr']), Path(config['tts'])
@@ -101,7 +117,7 @@ def _worker(connection, kind, config):
                     vits=sherpa.OfflineTtsVitsModelConfig(
                         model=str(tts / 'vits-aishell3.int8.onnx'),
                         lexicon=str(tts / 'lexicon.txt'), tokens=str(tts / 'tokens.txt')),
-                    num_threads=1, provider='cpu'),
+                    num_threads=2, provider='cpu'),
                 rule_fsts=','.join(str(tts / x) for x in ['date.fst', 'number.fst', 'phone.fst']),
                 max_num_sentences=1))
         while True:
@@ -115,7 +131,7 @@ def _worker(connection, kind, config):
                 elif kind == 'model':
                     url = validate_url(config['model_url'], 'http').rstrip('/') + '/v1/chat/completions'
                     body = json.dumps({'model': config['model_id'], 'messages': value,
-                                       'max_tokens': 96, 'temperature': .6, 'stream': False,
+                                       'max_tokens': 48, 'temperature': .6, 'stream': False,
                                        'chat_template_kwargs': {'enable_thinking': False}}).encode()
                     request = urllib.request.Request(url, body, {'Content-Type': 'application/json'})
                     with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request, timeout=28) as response:
@@ -261,11 +277,13 @@ def run(config, seconds=180, operator_ready=False, prompt_only=False, routes=Non
             replacement.call('load', None, timeout=60)
             return replacement
         event('speech_ready')
+        threshold = inbox.noise_threshold(config.get('threshold', 400))
+        event('microphone_ready', threshold=threshold, calibration_frames=len(inbox.noise_levels))
         speak(speech, '语音聊天已准备好，请说一句话。')
         event('listening')
         if prompt_only:
             return {'rows': rows, 'errors': errors, 'prompt_only': True}
-        gate = SpeechGate(threshold=config.get('threshold', 400))
+        gate = SpeechGate(threshold=threshold)
         conversation = Conversation(lambda messages: model.call('respond', messages, timeout=30))
         while not stop.is_set():
             frame = inbox.get()

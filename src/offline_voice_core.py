@@ -68,7 +68,7 @@ class Conversation:
         self.max_chars = max_chars
         self.history = []
         self.system = {'role': 'system', 'content':
-                       '你是友善的中文聊天助手。用一两句简短自然的中文回答，不用列表。'
+                       '你是友善的中文聊天助手。每次只答一句，不超过20个汉字，不用列表。'
                        '不知道就坦诚说明，不编造实时信息。你不能控制设备或执行报警。'}
 
     def respond(self, text):
@@ -82,7 +82,7 @@ class Conversation:
         answer = self.model([dict(self.system)] + history + [user])
         if not isinstance(answer, str) or not answer.strip():
             raise ValueError('empty model response')
-        answer = answer.strip()[:160]
+        answer = answer.strip()[:32]
         history += [user, {'role': 'assistant', 'content': answer}]
         while history and sum(len(x['content']) for x in history) > self.max_chars:
             del history[:2]

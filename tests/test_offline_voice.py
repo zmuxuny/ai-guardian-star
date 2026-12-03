@@ -10,6 +10,10 @@ def pcm(value, frames=960):
 
 
 class VoiceCoreTests(unittest.TestCase):
+    def test_voice_answers_are_short_and_history_matches_spoken_text(self):
+        c = Conversation(lambda messages: '测试' * 40)
+        self.assertLessEqual(len(c.respond('介绍自己')), 32)
+        self.assertEqual(c.history[-1]['content'], '测试' * 16)
     def test_resampled_playback_is_48k_mono_20ms_and_padded(self):
         frames = pcm_frames([0.25] * 2205, 22050)
         self.assertEqual(len(frames), 5)
@@ -76,6 +80,18 @@ class VoiceCoreTests(unittest.TestCase):
 
 
 class VoiceRuntimeTests(unittest.TestCase):
+    def test_initial_microphone_noise_calibration_is_bounded(self):
+        from tools.offline_voice_chat import AudioInbox
+        q = AudioInbox()
+        q.mute()
+        for _ in range(100):
+            q.put(pcm(1000))
+        self.assertEqual(q.noise_threshold(), 2500)
+        self.assertEqual(len(q.noise_levels), 50)
+        silent = AudioInbox()
+        silent.put(pcm(0))
+        self.assertEqual(silent.noise_threshold(), 400)
+
     def test_existing_video_requires_exact_jpeg_multipart_and_cannot_clear_denial(self):
         from tools.offline_voice_board import RouteClassifier
         r = RouteClassifier()
