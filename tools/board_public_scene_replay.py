@@ -39,6 +39,12 @@ def health():
     return {k: data.get(k) for k in ('fps','camera_connected','mqtt_connected')}
 
 
+def read_indexed_frame(capture, frame_index):
+    if not capture.set(cv2.CAP_PROP_POS_FRAMES, frame_index):
+        raise ValueError('video backend refused requested frame position')
+    return capture.read()
+
+
 class OmReference:
     def __init__(self, model, source):
         import acl
@@ -149,8 +155,7 @@ def main():
                 started = time.monotonic()
                 capture = cv2.VideoCapture(str(clips[row['clip']]))
                 try:
-                    capture.set(cv2.CAP_PROP_POS_FRAMES, row['frame'])
-                    ok, combined = capture.read()
+                    ok, combined = read_indexed_frame(capture, row['frame'])
                     if not ok:
                         raise ValueError('frame unavailable')
                 finally:

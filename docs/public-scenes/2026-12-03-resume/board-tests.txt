@@ -1,0 +1,14 @@
+[Routine] init_failed code=ValueError
+[Routine] observation_failed code=OSError
+[Routine] close_failed code=OSError
+...............................................
+----------------------------------------------------------------------
+Ran 47 tests in 2.346s
+
+OK
+
+............
+----------------------------------------------------------------------
+Ran 12 tests in 3.737s
+
+OK

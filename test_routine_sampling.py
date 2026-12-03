@@ -209,7 +209,7 @@ class SamplingTests(unittest.TestCase):
 
     def test_pose_algorithm_change_requires_new_database_scope(self):
         from unittest.mock import patch
-        with patch('src.routine_sampling.POSE_ALGORITHM',1):
+        with patch('src.routine_sampling.POSE_ALGORITHM',2):
             self.record(self.sampler())
         with self.assertRaisesRegex(ValueError,'configuration'):
             self.sampler().record_once()

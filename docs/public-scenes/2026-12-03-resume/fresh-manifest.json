@@ -1,0 +1,119 @@
+{
+  "annotation": "AI人工看图，非官方站坐真值；新片段在此清单首次推理前冻结。",
+  "candidate_sha256": "b7adb4caacc1eb5e0b9865181cc41480869aabe08a8604d5d8ed27ba04ab699e",
+  "created_at": "2026-12-03T08:38:24.735196+00:00",
+  "rows": [
+    {
+      "clip": "adl-12-cam0.mp4",
+      "frame": 149,
+      "expected": "standing",
+      "scene": "upright_dim",
+      "split": "fresh_holdout",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-13-cam0.mp4",
+      "frame": 158,
+      "expected": "standing",
+      "scene": "upright_dim",
+      "split": "fresh_holdout",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-14-cam0.mp4",
+      "frame": 140,
+      "expected": "standing",
+      "scene": "upright_dim",
+      "split": "fresh_holdout",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-13-cam0.mp4",
+      "frame": 237,
+      "expected": "unknown",
+      "scene": "bending_dim",
+      "split": "fresh_holdout",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-14-cam0.mp4",
+      "frame": 210,
+      "expected": "unknown",
+      "scene": "bending_dim",
+      "split": "fresh_holdout",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-15-cam0.mp4",
+      "frame": 246,
+      "expected": "unknown",
+      "scene": "bending_dim",
+      "split": "fresh_holdout",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-17-cam0.mp4",
+      "frame": 137,
+      "expected": "standing",
+      "scene": "upright_dim",
+      "split": "fresh_holdout",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-17-cam0.mp4",
+      "frame": 206,
+      "expected": "unknown",
+      "scene": "bending_dim",
+      "split": "fresh_holdout",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-18-cam0.mp4",
+      "frame": 158,
+      "expected": "standing",
+      "scene": "upright_dim",
+      "split": "fresh_holdout",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-18-cam0.mp4",
+      "frame": 237,
+      "expected": "sitting",
+      "scene": "sofa_seated_dim",
+      "split": "fresh_holdout",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-28-cam0.mp4",
+      "frame": 21,
+      "expected": "standing",
+      "scene": "upright_bright",
+      "split": "fresh_holdout",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-28-cam0.mp4",
+      "frame": 50,
+      "expected": "unknown",
+      "scene": "forward_bend_bright",
+      "split": "fresh_holdout",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-28-cam0.mp4",
+      "frame": 75,
+      "expected": "unknown",
+      "scene": "forward_bend_bright",
+      "split": "fresh_holdout",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-29-cam0.mp4",
+      "frame": 74,
+      "expected": "unknown",
+      "scene": "deep_crouch_no_verified_seat",
+      "split": "fresh_holdout",
+      "variant": "original"
+    }
+  ]
+}

@@ -1,8 +1,15 @@
 import unittest
-from tools.board_public_scene_replay import input_contract
+from tools.board_public_scene_replay import input_contract, read_indexed_frame
 
 
 class BoardInputTests(unittest.TestCase):
+    def test_refused_seek_never_reads_and_mislabels_a_different_frame(self):
+        class Capture:
+            def set(self, prop, frame): return False
+            def read(self): raise AssertionError('must not read a wrongly positioned frame')
+        with self.assertRaisesRegex(ValueError, 'refused'):
+            read_indexed_frame(Capture(), 42)
+
     def test_metadata_determines_layout_and_dtype_before_execute(self):
         layout, dtype = input_contract([1, 640, 640, 3], 1, 1, 2457600)
         self.assertEqual(layout, 'NHWC')
