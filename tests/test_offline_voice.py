@@ -81,12 +81,19 @@ class VoiceRuntimeTests(unittest.TestCase):
         r = RouteClassifier()
         r.observe_video('p', b'not video', client_sequence=100)
         self.assertEqual(r.safe_peers(), set())
+
         video = b'--frame\r\nContent-Type: image/jpeg\r\n\r\n\xff\xd8'
         r.observe_video('p', video, client_sequence=100)
         self.assertEqual(r.safe_peers(), {'p'})
         r.feed('p', b'GET /ws/intercom HTTP/1.1\r\n\r\n', sequence=100)
         r.observe_video('p', video, client_sequence=100)
         self.assertEqual(r.safe_peers(), set())
+
+    def test_board_camera_timestamp_header_is_valid_video_metadata(self):
+        from tools.offline_voice_board import RouteClassifier
+        r = RouteClassifier()
+        r.observe_video('p', b'--frame\r\nContent-Type: image/jpeg\r\nX-Camera-Captured-Monotonic: 4321.123456\r\n\r\n\xff\xd8', client_sequence=100)
+        self.assertEqual(r.safe_peers(), {'p'})
 
     def test_only_observed_readonly_route_can_share_audio_server(self):
         from tools.offline_voice_board import RouteClassifier, check_exclusive

@@ -90,8 +90,8 @@ class RouteClassifier:
     def observe_video(self, peer, payload, client_sequence):
         # Bootstrap a pre-existing server MJPEG stream without resetting it.
         # The ACK anchors expected client sequence; any later upgrade is denied.
-        signature = b'--frame\r\nContent-Type: image/jpeg\r\n\r\n\xff\xd8'
-        if signature not in payload:
+        signature = rb'--frame\r\nContent-Type: image/jpeg\r\n(?:X-Camera-Captured-Monotonic: [0-9]+\.[0-9]+\r\n)?\r\n\xff\xd8'
+        if re.search(signature, payload) is None:
             return
         with self.lock:
             if peer in self.blocked or peer in self.pending:
