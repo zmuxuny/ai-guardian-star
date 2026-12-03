@@ -63,6 +63,26 @@ class AudioInbox:
         return self.queue.qsize()
 
 
+def recognize_samples(recognizer, samples, tail):
+    stream = recognizer.create_stream()
+    stream.accept_waveform(48000, samples)
+    stream.accept_waveform(48000, tail)
+    stream.input_finished()
+    while recognizer.is_ready(stream):
+        recognizer.decode_stream(stream)
+    return recognizer.get_result(stream)
+
+
+def recognize_or_recover(worker, audio, restart):
+    try:
+        return worker, worker.call('recognize', audio, timeout=20)
+    except InterruptedError:
+        raise
+    except (RuntimeError, TimeoutError, EOFError, OSError):
+        worker.close()
+        return restart(), None
+
+
 def _worker(connection, kind, config):
     try:
         if kind == 'speech':
@@ -104,13 +124,7 @@ def _worker(connection, kind, config):
                     result = True
                 elif operation == 'recognize':
                     samples = np.frombuffer(value, dtype='<i2').astype(np.float32) / 32768
-                    stream = recognizer.create_stream()
-                    stream.accept_waveform(48000, samples)
-                    stream.accept_waveform(16000, np.zeros(16000, dtype=np.float32))
-                    stream.input_finished()
-                    while recognizer.is_ready(stream):
-                        recognizer.decode_stream(stream)
-                    result = recognizer.get_result(stream)
+                    result = recognize_samples(recognizer, samples, np.zeros(48000, dtype=np.float32))
                 elif operation == 'synthesize':
                     audio = synth.generate(value, sid=0, speed=1.0)
                     result = pcm_frames(audio.samples, audio.sample_rate)
@@ -164,6 +178,8 @@ class BoundedWorker:
             if self.process.is_alive():
                 self.process.kill()
                 self.process.join(2)
+        else:
+            self.process.join(0)
         self.connection.close()
 
     def __enter__(self):
@@ -236,6 +252,11 @@ def run(config, seconds=180, operator_ready=False, prompt_only=False):
         model = BoundedWorker('model', config, stop)
         workers.append(model)
         speech.call('load', None, timeout=60)
+        def restart_speech():
+            replacement = BoundedWorker('speech', config, stop)
+            workers.append(replacement)
+            replacement.call('load', None, timeout=60)
+            return replacement
         event('speech_ready')
         speak(speech, '语音聊天已准备好，请说一句话。')
         event('listening')
@@ -252,19 +273,23 @@ def run(config, seconds=180, operator_ready=False, prompt_only=False):
                 continue
             inbox.mute()
             t = time.monotonic()
-            text = speech.call('recognize', audio, timeout=20)
-            event('recognized', seconds=round(time.monotonic() - t, 3), chars=len(text))
-            if is_stop_command(text):
+            speech, text = recognize_or_recover(speech, audio, restart_speech)
+            event('recognized', seconds=round(time.monotonic() - t, 3), chars=len(text or ''))
+            if text is None:
+                event('recognition_fallback')
+            if text is not None and is_stop_command(text):
                 speak(speech, '好的，聊天结束。')
                 event('voice_stop')
                 break
-            if not text.strip():
+            if not text or not text.strip():
                 speak(speech, '没有听清，请再说一遍。')
             else:
                 t = time.monotonic()
                 try:
                     answer = conversation.respond(text)
-                except (RuntimeError, TimeoutError, ValueError):
+                except InterruptedError:
+                    raise
+                except (RuntimeError, TimeoutError, ValueError, EOFError, OSError):
                     if not model.process.is_alive():
                         model.close()
                         model = BoundedWorker('model', config, stop)
@@ -279,6 +304,9 @@ def run(config, seconds=180, operator_ready=False, prompt_only=False):
     except InterruptedError:
         event('stopped')
         return {'rows': rows, 'errors': errors}
+    except Exception as error:
+        errors.append('trial:' + type(error).__name__)
+        raise
     finally:
         stop.set()
         timer.cancel()

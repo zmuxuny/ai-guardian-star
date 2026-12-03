@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import signal
 import socket
@@ -109,10 +110,15 @@ class TrialMonitor:
             self.udp.close()
 
 
-def snapshot(session):
+def validate_session(session):
     session = Path(session).resolve()
-    if session.parent != Path('/root/guardian-llm-lab') or not session.name.startswith('20261129-voice-'):
+    if session.parent != Path('/root/guardian-llm-lab').resolve() or not re.fullmatch(r'\d{8}-voice-[a-zA-Z0-9-]+', session.name):
         raise ValueError('unexpected private session root')
+    return session
+
+
+def snapshot(session):
+    session = validate_session(session)
     session.mkdir(mode=0o700, exist_ok=False)
     (session / 'backup').mkdir(mode=0o700)
     production = Path('/root/ai_guardian')
@@ -151,6 +157,22 @@ def verify(session):
     return {'production_files_equal': equal, 'service_equal': service() == record['service'], 'stats': stats()}
 
 
+def start_recorded_process(command, record, popen=subprocess.Popen):
+    process = popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        record.write_text(json.dumps({'pid': process.pid,
+                                     'start': Path('/proc/%d/stat' % process.pid).read_text().split()[21]}))
+        return process
+    except BaseException:
+        process.terminate()
+        try:
+            process.wait(3)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait(3)
+        raise
+
+
 def model_start(session):
     root = Path(session).resolve()
     config = json.loads((root / 'config.json').read_text())
@@ -167,9 +189,7 @@ def model_start(session):
                '--host', '127.0.0.1', '--port', '18081', '-c', '1024', '-t', '2', '-tb', '2',
                '-np', '1', '-ngl', '0', '--jinja', '--reasoning', 'off', '--log-disable']
     # No model logs: request logs could contain real utterances.
-    process = subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    (root / 'model-pid.json').write_text(json.dumps({'pid': process.pid, 'start': Path('/proc/%d/stat' % process.pid).read_text().split()[21]}))
-    return process
+    return start_recorded_process(command, root / 'model-pid.json')
 
 
 def trial(session, seconds, operator_ready=False, prompt_only=False):

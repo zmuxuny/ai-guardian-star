@@ -76,6 +76,71 @@ class VoiceCoreTests(unittest.TestCase):
 
 
 class VoiceRuntimeTests(unittest.TestCase):
+    def test_asr_timeout_rebuilds_worker_and_requests_repeat(self):
+        from tools.offline_voice_chat import recognize_or_recover
+        class Worker:
+            closed = False
+            def call(self, *args, **kwargs):
+                raise TimeoutError('deadline')
+            def close(self):
+                self.closed = True
+        old, replacement = Worker(), object()
+        worker, text = recognize_or_recover(old, b'00', lambda: replacement)
+        self.assertIs(worker, replacement)
+        self.assertIsNone(text)
+        self.assertTrue(old.closed)
+
+    def test_asr_stop_does_not_restart(self):
+        from tools.offline_voice_chat import recognize_or_recover
+        from unittest.mock import Mock
+        worker, restart = Mock(), Mock()
+        worker.call.side_effect = InterruptedError()
+        with self.assertRaises(InterruptedError):
+            recognize_or_recover(worker, b'00', restart)
+        restart.assert_not_called()
+
+    def test_model_record_failure_terminates_started_process(self):
+        from tools.offline_voice_board import start_recorded_process
+        from unittest.mock import Mock, patch
+        from pathlib import Path
+        process = Mock(pid=123)
+        with patch.object(Path, 'read_text', return_value=' '.join(['x'] * 22)), \
+                patch.object(Path, 'write_text', side_effect=OSError('disk full')):
+            with self.assertRaises(OSError):
+                start_recorded_process(['model'], Path('record'), lambda *a, **k: process)
+        process.terminate.assert_called_once()
+        process.wait.assert_called()
+
+    def test_asr_uses_same_input_rate_for_speech_and_tail(self):
+        from tools.offline_voice_chat import recognize_samples
+        class Stream:
+            def __init__(self):
+                self.rates = []
+            def accept_waveform(self, rate, samples):
+                if self.rates and self.rates[-1] != rate:
+                    raise ValueError('resampler input rate changed')
+                self.rates.append(rate)
+            def input_finished(self):
+                pass
+        class Recognizer:
+            def create_stream(self):
+                self.stream = Stream()
+                return self.stream
+            def is_ready(self, stream):
+                return False
+            def get_result(self, stream):
+                return '测试'
+        r = Recognizer()
+        self.assertEqual(recognize_samples(r, [0], [0]), '测试')
+        self.assertEqual(r.stream.rates, [48000, 48000])
+
+    def test_private_session_date_can_follow_current_day(self):
+        from tools.offline_voice_board import validate_session
+        self.assertEqual(validate_session('/root/guardian-llm-lab/20261203-voice-01').name, '20261203-voice-01')
+        for p in ['/tmp/20261203-voice-01', '/root/guardian-llm-lab/20261203-other-01']:
+            with self.assertRaises(ValueError):
+                validate_session(p)
+
     def test_urls_are_loopback_and_correct_scheme(self):
         from tools.offline_voice_chat import validate_url
         self.assertEqual(validate_url('http://127.0.0.1:18081', 'http'), 'http://127.0.0.1:18081')
