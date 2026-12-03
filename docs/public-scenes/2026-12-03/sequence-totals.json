@@ -1,0 +1,20 @@
+{
+  "completed": true,
+  "clips": 17,
+  "decoded_frames": 3154,
+  "processed_frames": 529,
+  "video_seconds": 105.13333333333334,
+  "sample_count": 109,
+  "quality_counts": {
+    "no_person": 20,
+    "ok": 54,
+    "pose_unknown": 32,
+    "zone_unknown": 3
+  },
+  "state_counts": {
+    "standing": 53,
+    "unknown": 55,
+    "sitting": 1
+  },
+  "csv_rows": 0
+}
