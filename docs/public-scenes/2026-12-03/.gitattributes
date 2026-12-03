@@ -1,0 +1,2 @@
+# Frozen evidence hashes cover exact bytes, including the original line endings.
+* -text whitespace=cr-at-eol
