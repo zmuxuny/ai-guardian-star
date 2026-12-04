@@ -1,0 +1,42 @@
+[
+  {
+    "clip": "adl-12-cam0.mp4",
+    "url": "https://fenix.ur.edu.pl/~mkepski/ds/data/adl-12-cam0.mp4",
+    "sha256": "77506f291304616dd5a1a7940ad43acbc5e1debccf675638eea3cea5d9481b42"
+  },
+  {
+    "clip": "adl-13-cam0.mp4",
+    "url": "https://fenix.ur.edu.pl/~mkepski/ds/data/adl-13-cam0.mp4",
+    "sha256": "80a371d2cdbf5dcf277b7aa45539da6c04b778192aba45f0873a428b4d16727a"
+  },
+  {
+    "clip": "adl-14-cam0.mp4",
+    "url": "https://fenix.ur.edu.pl/~mkepski/ds/data/adl-14-cam0.mp4",
+    "sha256": "d3d2f3e54b52da1d43b0445eb2f914cc1ea6922330dacb6f55ef65da3065b44e"
+  },
+  {
+    "clip": "adl-15-cam0.mp4",
+    "url": "https://fenix.ur.edu.pl/~mkepski/ds/data/adl-15-cam0.mp4",
+    "sha256": "202d009146a01f8cd367e89dab06866082f59f12934a72898bbe450b65d61768"
+  },
+  {
+    "clip": "adl-17-cam0.mp4",
+    "url": "https://fenix.ur.edu.pl/~mkepski/ds/data/adl-17-cam0.mp4",
+    "sha256": "ef2564f6680a4a2b790c67d562a77737ee005d8b0d8ab6c1ce92f83123100c93"
+  },
+  {
+    "clip": "adl-18-cam0.mp4",
+    "url": "https://fenix.ur.edu.pl/~mkepski/ds/data/adl-18-cam0.mp4",
+    "sha256": "38710e818ebef54609801f1af69c513d23a78a72b5793247aa3e052965fd63f6"
+  },
+  {
+    "clip": "adl-28-cam0.mp4",
+    "url": "https://fenix.ur.edu.pl/~mkepski/ds/data/adl-28-cam0.mp4",
+    "sha256": "cb65cc38f7f15c34e5678b91dbb48b4ec57bfb9c71e875f648aebe3788834536"
+  },
+  {
+    "clip": "adl-29-cam0.mp4",
+    "url": "https://fenix.ur.edu.pl/~mkepski/ds/data/adl-29-cam0.mp4",
+    "sha256": "d6fad7b0cdf5bcf0edd1a8b698f16a3787d8ad5aa1724569395438b2ff28f269"
+  }
+]

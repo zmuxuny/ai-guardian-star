@@ -1,0 +1,1 @@
+{"fps": 0.0, "camera_connected": true, "mqtt_connected": true, "routine_sampling": {"enabled": true, "written": 2, "write_errors": 0, "export_errors": 0, "last_quality": "no_frame", "storage_ready": true, "clock_quarantined": false, "running": true, "validated_states": ["standing", "sitting"], "interval_seconds": 10, "identity_policy": "single_person"}, "care_mode": "off"}

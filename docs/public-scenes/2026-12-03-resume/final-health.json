@@ -1,0 +1,80 @@
+{
+  "snapshots": [
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "mqtt_connected": true,
+      "routine_sampling": {
+        "enabled": true,
+        "written": 10,
+        "write_errors": 0,
+        "export_errors": 0,
+        "last_quality": "no_person",
+        "storage_ready": true,
+        "clock_quarantined": false,
+        "running": true,
+        "validated_states": [
+          "standing",
+          "sitting"
+        ],
+        "interval_seconds": 10,
+        "identity_policy": "single_person"
+      },
+      "care_mode": "off"
+    },
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "mqtt_connected": true,
+      "routine_sampling": {
+        "enabled": true,
+        "written": 10,
+        "write_errors": 0,
+        "export_errors": 0,
+        "last_quality": "no_person",
+        "storage_ready": true,
+        "clock_quarantined": false,
+        "running": true,
+        "validated_states": [
+          "standing",
+          "sitting"
+        ],
+        "interval_seconds": 10,
+        "identity_policy": "single_person"
+      },
+      "care_mode": "off"
+    },
+    {
+      "fps": 7.4,
+      "camera_connected": true,
+      "mqtt_connected": true,
+      "routine_sampling": {
+        "enabled": true,
+        "written": 11,
+        "write_errors": 0,
+        "export_errors": 0,
+        "last_quality": "no_person",
+        "storage_ready": true,
+        "clock_quarantined": false,
+        "running": true,
+        "validated_states": [
+          "standing",
+          "sitting"
+        ],
+        "interval_seconds": 10,
+        "identity_policy": "single_person"
+      },
+      "care_mode": "off"
+    }
+  ],
+  "integrity": "ok",
+  "new_scope_samples": 11,
+  "previous_scope_preserved_samples": 1643,
+  "source_hashes": {
+    "ascend_main_other.py": "29f5d22167f510f1e47ebf0eab17c03d6dcef26fe7eef438cc44aa2850fa48d8",
+    "ascend_board_server.py": "3fede1d316cb3d0c6b6c263ca9d90d89eeb2bae6b74394acf2b9f5e48aa32b43",
+    "routine_sampling.py": "b7adb4caacc1eb5e0b9865181cc41480869aabe08a8604d5d8ed27ba04ab699e"
+  },
+  "service": "MainPID=29537\nNRestarts=0\nActiveState=active\n",
+  "known_deployment_stop_timeout_seconds": 30
+}

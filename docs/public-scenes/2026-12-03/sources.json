@@ -1,0 +1,109 @@
+{
+  "source": "https://fenix.ur.edu.pl/~mkepski/ds/uf.html",
+  "license": "CC BY-NC-SA 4.0; non-commercial academic use",
+  "media_redistributed": false,
+  "sources": [
+    {
+      "clip": "adl-01-cam0.mp4",
+      "url": "https://fenix.ur.edu.pl/~mkepski/ds/data/adl-01-cam0.mp4",
+      "sha256": "b7b0220c8081a9a8b284174f55b7ca56e5bf9a525af1bfda0ae29c73d06016f8",
+      "bytes": 1194846
+    },
+    {
+      "clip": "adl-02-cam0.mp4",
+      "url": "https://fenix.ur.edu.pl/~mkepski/ds/data/adl-02-cam0.mp4",
+      "sha256": "46d63331b14aeafc0d9cb9ddac1f44f6040a801cad7ba6eba6b930f8a3a5994a",
+      "bytes": 1448005
+    },
+    {
+      "clip": "adl-03-cam0.mp4",
+      "url": "https://fenix.ur.edu.pl/~mkepski/ds/data/adl-03-cam0.mp4",
+      "sha256": "44ec54c8ee227eaa4998fc5356bf8fd51a7d67d205ec44e3bfc3b4754fb3a3fa",
+      "bytes": 1451527
+    },
+    {
+      "clip": "adl-04-cam0.mp4",
+      "url": "https://fenix.ur.edu.pl/~mkepski/ds/data/adl-04-cam0.mp4",
+      "sha256": "2694f06b1277d9de412c3f4d57bcef03f5396866dbfdd17fcc91718083bb8ac0",
+      "bytes": 1209093
+    },
+    {
+      "clip": "adl-05-cam0.mp4",
+      "url": "https://fenix.ur.edu.pl/~mkepski/ds/data/adl-05-cam0.mp4",
+      "sha256": "01265dfff0a718f9b4adfa1a6aeed224d3cd5aa8141c050687703c27c59f607b",
+      "bytes": 1436668
+    },
+    {
+      "clip": "adl-06-cam0.mp4",
+      "url": "https://fenix.ur.edu.pl/~mkepski/ds/data/adl-06-cam0.mp4",
+      "sha256": "a1022b9b4e5dbc2670ac5fbfa3854635c881f12a6a2529234fbf61a7fc635b8d",
+      "bytes": 1847269
+    },
+    {
+      "clip": "adl-07-cam0.mp4",
+      "url": "https://fenix.ur.edu.pl/~mkepski/ds/data/adl-07-cam0.mp4",
+      "sha256": "0b346e78321c0cdfd281a19f3f4fd9cb6d61ed27f4caa1a955ac182c5b66a954",
+      "bytes": 1452738
+    },
+    {
+      "clip": "adl-08-cam0.mp4",
+      "url": "https://fenix.ur.edu.pl/~mkepski/ds/data/adl-08-cam0.mp4",
+      "sha256": "85ae4a3c4539b1bcbb9542ae530f1c1b1ebc0c02124fa417d95f7944789dfa75",
+      "bytes": 1451956
+    },
+    {
+      "clip": "adl-09-cam0.mp4",
+      "url": "https://fenix.ur.edu.pl/~mkepski/ds/data/adl-09-cam0.mp4",
+      "sha256": "6a54b645ff4207cbcb22043f3ab84c22e14261e237418f2cb9ea23b1c8f39672",
+      "bytes": 1193373
+    },
+    {
+      "clip": "adl-10-cam0.mp4",
+      "url": "https://fenix.ur.edu.pl/~mkepski/ds/data/adl-10-cam0.mp4",
+      "sha256": "e8720d9d36f21c2e3222109b92d564ad3f1153927a9cf69dbd0eba0fcd003a23",
+      "bytes": 2472849
+    },
+    {
+      "clip": "adl-11-cam0.mp4",
+      "url": "https://fenix.ur.edu.pl/~mkepski/ds/data/adl-11-cam0.mp4",
+      "sha256": "c798947d701b303ded1ed2b799a1423056564a71fe208639e517adc56ddfad7e",
+      "bytes": 2463501
+    },
+    {
+      "clip": "adl-21-cam0.mp4",
+      "url": "https://fenix.ur.edu.pl/~mkepski/ds/data/adl-21-cam0.mp4",
+      "sha256": "aa6a682ae5dd200cbc6b70592396edeec06a6ea356cdd81eb570a0a75499f0a2",
+      "bytes": 2334630
+    },
+    {
+      "clip": "adl-31-cam0.mp4",
+      "url": "https://fenix.ur.edu.pl/~mkepski/ds/data/adl-31-cam0.mp4",
+      "sha256": "fb886e065a182ac65673ae5d3e70665eaeca7efc54d66e65de5336994c9fdec9",
+      "bytes": 2013943
+    },
+    {
+      "clip": "fall-01-cam0.mp4",
+      "url": "https://fenix.ur.edu.pl/~mkepski/ds/data/fall-01-cam0.mp4",
+      "sha256": "5fcb77e5b5a35d73ab8cda856ea58bd9e6acd7552e16fc6d22a623556bee76bc",
+      "bytes": 1299104
+    },
+    {
+      "clip": "fall-11-cam0.mp4",
+      "url": "https://fenix.ur.edu.pl/~mkepski/ds/data/fall-11-cam0.mp4",
+      "sha256": "d1274781ac2fb6f57d40b0337ab77573c882d06f86f5604073eb1568794382b4",
+      "bytes": 1047151
+    },
+    {
+      "clip": "fall-21-cam0.mp4",
+      "url": "https://fenix.ur.edu.pl/~mkepski/ds/data/fall-21-cam0.mp4",
+      "sha256": "d64f76acc663d75dc749e82c07e018a0d1a6beae51f9de930ef35abda27e9525",
+      "bytes": 393784
+    },
+    {
+      "clip": "fall-29-cam0.mp4",
+      "url": "https://fenix.ur.edu.pl/~mkepski/ds/data/fall-29-cam0.mp4",
+      "sha256": "58be35bb10fb3d7eaa505681989f0d110fe20440f139607f6f010a9aa6abfd32",
+      "bytes": 794004
+    }
+  ]
+}

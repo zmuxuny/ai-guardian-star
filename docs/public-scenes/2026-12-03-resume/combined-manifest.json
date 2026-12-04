@@ -1,0 +1,389 @@
+{
+  "original_manifest_sha256": "73dbe043869d52e5083bc3b446d019308343e5f6b5f29970a1b4b92b6bbb76d3",
+  "fresh_manifest_sha256": "fb1c62fd6b68ac72e2671e31594af38ade43d098ad979676329633ca8f47a0b1",
+  "candidate_sha256": "b7adb4caacc1eb5e0b9865181cc41480869aabe08a8604d5d8ed27ba04ab699e",
+  "rows": [
+    {
+      "clip": "adl-01-cam0.mp4",
+      "frame": 74,
+      "expected": "standing",
+      "split": "seen_regression",
+      "scene": "upright",
+      "note": "直立/行走姿态，非静止判定",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-07-cam0.mp4",
+      "frame": 60,
+      "expected": "standing",
+      "split": "seen_regression",
+      "scene": "upright",
+      "note": "直立/行走姿态，非静止判定",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-11-cam0.mp4",
+      "frame": 29,
+      "expected": "standing",
+      "split": "seen_regression",
+      "scene": "upright",
+      "note": "直立/行走姿态，非静止判定",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-07-cam0.mp4",
+      "frame": 152,
+      "expected": "sitting",
+      "split": "seen_regression",
+      "scene": "chair_seated",
+      "note": "椅子正面稳定坐姿",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-01-cam0.mp4",
+      "frame": 134,
+      "expected": "unknown",
+      "split": "seen_regression",
+      "scene": "crouching",
+      "note": "站坐有效证据不足或躺姿尚未开放，预期不接纳为站坐",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-02-cam0.mp4",
+      "frame": 152,
+      "expected": "unknown",
+      "split": "seen_regression",
+      "scene": "crouching",
+      "note": "站坐有效证据不足或躺姿尚未开放，预期不接纳为站坐",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-03-cam0.mp4",
+      "frame": 152,
+      "expected": "unknown",
+      "split": "seen_regression",
+      "scene": "kneeling",
+      "note": "站坐有效证据不足或躺姿尚未开放，预期不接纳为站坐",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-04-cam0.mp4",
+      "frame": 126,
+      "expected": "unknown",
+      "split": "seen_regression",
+      "scene": "bending",
+      "note": "站坐有效证据不足或躺姿尚未开放，预期不接纳为站坐",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-06-cam0.mp4",
+      "frame": 194,
+      "expected": "unknown",
+      "split": "seen_regression",
+      "scene": "bending",
+      "note": "站坐有效证据不足或躺姿尚未开放，预期不接纳为站坐",
+      "variant": "original"
+    },
+    {
+      "clip": "fall-01-cam0.mp4",
+      "frame": 151,
+      "expected": "unknown",
+      "split": "seen_regression",
+      "scene": "lying_partial",
+      "note": "站坐有效证据不足或躺姿尚未开放，预期不接纳为站坐",
+      "variant": "original"
+    },
+    {
+      "clip": "fall-11-cam0.mp4",
+      "frame": 122,
+      "expected": "unknown",
+      "split": "seen_regression",
+      "scene": "lying",
+      "note": "站坐有效证据不足或躺姿尚未开放，预期不接纳为站坐",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-08-cam0.mp4",
+      "frame": 60,
+      "expected": "standing",
+      "split": "seen_regression",
+      "scene": "upright",
+      "note": "直立/行走姿态，非静止判定",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-09-cam0.mp4",
+      "frame": 60,
+      "expected": "standing",
+      "split": "seen_regression",
+      "scene": "upright",
+      "note": "直立/行走姿态，非静止判定",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-10-cam0.mp4",
+      "frame": 60,
+      "expected": "standing",
+      "split": "seen_regression",
+      "scene": "upright",
+      "note": "直立/行走姿态，非静止判定",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-31-cam0.mp4",
+      "frame": 24,
+      "expected": "standing",
+      "split": "seen_regression",
+      "scene": "upright",
+      "note": "直立/行走姿态，非静止判定",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-08-cam0.mp4",
+      "frame": 152,
+      "expected": "sitting",
+      "split": "seen_regression",
+      "scene": "chair_seated",
+      "note": "可见承托面的稳定坐姿",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-08-cam0.mp4",
+      "frame": 170,
+      "expected": "sitting",
+      "split": "seen_regression",
+      "scene": "chair_seated",
+      "note": "可见承托面的稳定坐姿",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-09-cam0.mp4",
+      "frame": 141,
+      "expected": "sitting",
+      "split": "seen_regression",
+      "scene": "bed_edge_seated",
+      "note": "可见承托面的稳定坐姿",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-10-cam0.mp4",
+      "frame": 254,
+      "expected": "unknown",
+      "split": "seen_regression",
+      "scene": "reclining",
+      "note": "非站坐/暗光无法可靠判读；unknown是拒绝接纳，不代表姿态识别成功",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-21-cam0.mp4",
+      "frame": 27,
+      "expected": "unknown",
+      "split": "seen_regression",
+      "scene": "dark_unverifiable",
+      "note": "非站坐/暗光无法可靠判读；unknown是拒绝接纳，不代表姿态识别成功",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-21-cam0.mp4",
+      "frame": 251,
+      "expected": "unknown",
+      "split": "seen_regression",
+      "scene": "dark_unverifiable",
+      "note": "非站坐/暗光无法可靠判读；unknown是拒绝接纳，不代表姿态识别成功",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-31-cam0.mp4",
+      "frame": 224,
+      "expected": "unknown",
+      "split": "seen_regression",
+      "scene": "lying_partial",
+      "note": "非站坐/暗光无法可靠判读；unknown是拒绝接纳，不代表姿态识别成功",
+      "variant": "original"
+    },
+    {
+      "clip": "fall-21-cam0.mp4",
+      "frame": 51,
+      "expected": "unknown",
+      "split": "seen_regression",
+      "scene": "lying_partial",
+      "note": "非站坐/暗光无法可靠判读；unknown是拒绝接纳，不代表姿态识别成功",
+      "variant": "original"
+    },
+    {
+      "clip": "fall-29-cam0.mp4",
+      "frame": 93,
+      "expected": "unknown",
+      "split": "seen_regression",
+      "scene": "lying_partial",
+      "note": "非站坐/暗光无法可靠判读；unknown是拒绝接纳，不代表姿态识别成功",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-07-cam0.mp4",
+      "frame": 152,
+      "expected": "unknown",
+      "split": "seen_regression",
+      "scene": "synthetic_stress",
+      "note": "合成扰动，不算自然多人/遮挡现场验收",
+      "variant": "blank"
+    },
+    {
+      "clip": "adl-07-cam0.mp4",
+      "frame": 152,
+      "expected": "unknown",
+      "split": "seen_regression",
+      "scene": "synthetic_stress",
+      "note": "合成扰动，不算自然多人/遮挡现场验收",
+      "variant": "mask_lower"
+    },
+    {
+      "clip": "adl-07-cam0.mp4",
+      "frame": 152,
+      "expected": "unknown",
+      "split": "seen_regression",
+      "scene": "synthetic_stress",
+      "note": "合成扰动，不算自然多人/遮挡现场验收",
+      "variant": "duplicate"
+    },
+    {
+      "clip": "adl-08-cam0.mp4",
+      "frame": 152,
+      "expected": "unknown",
+      "split": "seen_regression",
+      "scene": "synthetic_stress",
+      "note": "合成扰动，不算自然多人/遮挡现场验收",
+      "variant": "blank"
+    },
+    {
+      "clip": "adl-08-cam0.mp4",
+      "frame": 152,
+      "expected": "unknown",
+      "split": "seen_regression",
+      "scene": "synthetic_stress",
+      "note": "合成扰动，不算自然多人/遮挡现场验收",
+      "variant": "mask_lower"
+    },
+    {
+      "clip": "adl-08-cam0.mp4",
+      "frame": 152,
+      "expected": "unknown",
+      "split": "seen_regression",
+      "scene": "synthetic_stress",
+      "note": "合成扰动，不算自然多人/遮挡现场验收",
+      "variant": "duplicate"
+    },
+    {
+      "clip": "adl-12-cam0.mp4",
+      "frame": 149,
+      "expected": "standing",
+      "scene": "upright_dim",
+      "split": "fresh_holdout",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-13-cam0.mp4",
+      "frame": 158,
+      "expected": "standing",
+      "scene": "upright_dim",
+      "split": "fresh_holdout",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-14-cam0.mp4",
+      "frame": 140,
+      "expected": "standing",
+      "scene": "upright_dim",
+      "split": "fresh_holdout",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-13-cam0.mp4",
+      "frame": 237,
+      "expected": "unknown",
+      "scene": "bending_dim",
+      "split": "fresh_holdout",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-14-cam0.mp4",
+      "frame": 210,
+      "expected": "unknown",
+      "scene": "bending_dim",
+      "split": "fresh_holdout",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-15-cam0.mp4",
+      "frame": 246,
+      "expected": "unknown",
+      "scene": "bending_dim",
+      "split": "fresh_holdout",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-17-cam0.mp4",
+      "frame": 137,
+      "expected": "standing",
+      "scene": "upright_dim",
+      "split": "fresh_holdout",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-17-cam0.mp4",
+      "frame": 206,
+      "expected": "unknown",
+      "scene": "bending_dim",
+      "split": "fresh_holdout",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-18-cam0.mp4",
+      "frame": 158,
+      "expected": "standing",
+      "scene": "upright_dim",
+      "split": "fresh_holdout",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-18-cam0.mp4",
+      "frame": 237,
+      "expected": "sitting",
+      "scene": "sofa_seated_dim",
+      "split": "fresh_holdout",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-28-cam0.mp4",
+      "frame": 21,
+      "expected": "standing",
+      "scene": "upright_bright",
+      "split": "fresh_holdout",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-28-cam0.mp4",
+      "frame": 50,
+      "expected": "unknown",
+      "scene": "forward_bend_bright",
+      "split": "fresh_holdout",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-28-cam0.mp4",
+      "frame": 75,
+      "expected": "unknown",
+      "scene": "forward_bend_bright",
+      "split": "fresh_holdout",
+      "variant": "original"
+    },
+    {
+      "clip": "adl-29-cam0.mp4",
+      "frame": 74,
+      "expected": "unknown",
+      "scene": "deep_crouch_no_verified_seat",
+      "split": "fresh_holdout",
+      "variant": "original"
+    }
+  ]
+}

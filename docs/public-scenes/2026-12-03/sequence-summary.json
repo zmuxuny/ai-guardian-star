@@ -1,0 +1,416 @@
+{
+  "kind": "onnxruntime_cpu_sequential_reference_not_om_equivalence",
+  "scope": "video-time sequential routine sampling; no temporal fall/alarm or identity/device acceptance",
+  "clock": {
+    "wall_origin": 1800000001.0,
+    "monotonic_origin": 100.0,
+    "pts": "zero_based_frame_index / video_fps",
+    "duration_stretch": false
+  },
+  "sampler": {
+    "identity_policy": "single_person",
+    "interval_seconds": 1,
+    "validated_states": [
+      "standing",
+      "sitting"
+    ],
+    "zone": "full_frame_test_only"
+  },
+  "model_sha256": "9ebb86b83cc7176bd4c7068c9350174fce41caf70cae07f9df6888bec2be0af0",
+  "production_source_sha256": "67ad66916d52e9e37d6a72bea83c6c43d65628d45603f3efcaa9838d78a5d57a",
+  "routine_source_sha256": "706360905f02d3450d6a8edb366e4963eb6f857d77fbdc0da5d8d0fc76dee62a",
+  "reference_runner_sha256": "acf555ee542ff65d1679bf8ed5621e9ef23de8a40dc4238b751bb5cc148f79c6",
+  "runner_sha256": "c2de722023527b57190ff31621b5a2c8f8c6095c3119ebe04b222aea498ba506",
+  "clip_sha256": {
+    "adl-01-cam0.mp4": "b7b0220c8081a9a8b284174f55b7ca56e5bf9a525af1bfda0ae29c73d06016f8",
+    "adl-02-cam0.mp4": "46d63331b14aeafc0d9cb9ddac1f44f6040a801cad7ba6eba6b930f8a3a5994a",
+    "adl-03-cam0.mp4": "44ec54c8ee227eaa4998fc5356bf8fd51a7d67d205ec44e3bfc3b4754fb3a3fa",
+    "adl-04-cam0.mp4": "2694f06b1277d9de412c3f4d57bcef03f5396866dbfdd17fcc91718083bb8ac0",
+    "adl-05-cam0.mp4": "01265dfff0a718f9b4adfa1a6aeed224d3cd5aa8141c050687703c27c59f607b",
+    "adl-06-cam0.mp4": "a1022b9b4e5dbc2670ac5fbfa3854635c881f12a6a2529234fbf61a7fc635b8d",
+    "adl-07-cam0.mp4": "0b346e78321c0cdfd281a19f3f4fd9cb6d61ed27f4caa1a955ac182c5b66a954",
+    "adl-08-cam0.mp4": "85ae4a3c4539b1bcbb9542ae530f1c1b1ebc0c02124fa417d95f7944789dfa75",
+    "adl-09-cam0.mp4": "6a54b645ff4207cbcb22043f3ab84c22e14261e237418f2cb9ea23b1c8f39672",
+    "adl-10-cam0.mp4": "e8720d9d36f21c2e3222109b92d564ad3f1153927a9cf69dbd0eba0fcd003a23",
+    "adl-11-cam0.mp4": "c798947d701b303ded1ed2b799a1423056564a71fe208639e517adc56ddfad7e",
+    "adl-21-cam0.mp4": "aa6a682ae5dd200cbc6b70592396edeec06a6ea356cdd81eb570a0a75499f0a2",
+    "adl-31-cam0.mp4": "fb886e065a182ac65673ae5d3e70665eaeca7efc54d66e65de5336994c9fdec9",
+    "fall-01-cam0.mp4": "5fcb77e5b5a35d73ab8cda856ea58bd9e6acd7552e16fc6d22a623556bee76bc",
+    "fall-11-cam0.mp4": "d1274781ac2fb6f57d40b0337ab77573c882d06f86f5604073eb1568794382b4",
+    "fall-21-cam0.mp4": "d64f76acc663d75dc749e82c07e018a0d1a6beae51f9de930ef35abda27e9525",
+    "fall-29-cam0.mp4": "58be35bb10fb3d7eaa505681989f0d110fe20440f139607f6f010a9aa6abfd32"
+  },
+  "stride": 6,
+  "completed": true,
+  "clips": {
+    "adl-01-cam0.mp4": {
+      "processed_frames": 25,
+      "decoded_frames": 150,
+      "fps": 30.0,
+      "stride": 6,
+      "video_duration_seconds": 5.0,
+      "last_processed_pts_seconds": 4.8,
+      "sample_count": 5,
+      "quality_counts": {
+        "no_person": 1,
+        "ok": 3,
+        "pose_unknown": 1
+      },
+      "state_counts": {
+        "standing": 3,
+        "unknown": 2
+      },
+      "exported_csv_rows": 0,
+      "omitted_csv_samples": 5,
+      "fall_structure_frames": 0,
+      "inference_seconds": 2.141
+    },
+    "adl-02-cam0.mp4": {
+      "processed_frames": 30,
+      "decoded_frames": 180,
+      "fps": 30.0,
+      "stride": 6,
+      "video_duration_seconds": 6.0,
+      "last_processed_pts_seconds": 5.8,
+      "sample_count": 6,
+      "quality_counts": {
+        "no_person": 2,
+        "ok": 3,
+        "pose_unknown": 1
+      },
+      "state_counts": {
+        "standing": 3,
+        "unknown": 3
+      },
+      "exported_csv_rows": 0,
+      "omitted_csv_samples": 6,
+      "fall_structure_frames": 0,
+      "inference_seconds": 3.005
+    },
+    "adl-03-cam0.mp4": {
+      "processed_frames": 30,
+      "decoded_frames": 180,
+      "fps": 30.0,
+      "stride": 6,
+      "video_duration_seconds": 6.0,
+      "last_processed_pts_seconds": 5.8,
+      "sample_count": 6,
+      "quality_counts": {
+        "ok": 3,
+        "pose_unknown": 3
+      },
+      "state_counts": {
+        "standing": 3,
+        "unknown": 3
+      },
+      "exported_csv_rows": 0,
+      "omitted_csv_samples": 6,
+      "fall_structure_frames": 0,
+      "inference_seconds": 3.178
+    },
+    "adl-04-cam0.mp4": {
+      "processed_frames": 25,
+      "decoded_frames": 150,
+      "fps": 30.0,
+      "stride": 6,
+      "video_duration_seconds": 5.0,
+      "last_processed_pts_seconds": 4.8,
+      "sample_count": 5,
+      "quality_counts": {
+        "ok": 3,
+        "pose_unknown": 2
+      },
+      "state_counts": {
+        "standing": 3,
+        "unknown": 2
+      },
+      "exported_csv_rows": 0,
+      "omitted_csv_samples": 5,
+      "fall_structure_frames": 0,
+      "inference_seconds": 2.685
+    },
+    "adl-05-cam0.mp4": {
+      "processed_frames": 30,
+      "decoded_frames": 180,
+      "fps": 30.0,
+      "stride": 6,
+      "video_duration_seconds": 6.0,
+      "last_processed_pts_seconds": 5.8,
+      "sample_count": 6,
+      "quality_counts": {
+        "ok": 4,
+        "pose_unknown": 2
+      },
+      "state_counts": {
+        "standing": 4,
+        "unknown": 2
+      },
+      "exported_csv_rows": 0,
+      "omitted_csv_samples": 6,
+      "fall_structure_frames": 0,
+      "inference_seconds": 3.161
+    },
+    "adl-06-cam0.mp4": {
+      "processed_frames": 39,
+      "decoded_frames": 230,
+      "fps": 30.0,
+      "stride": 6,
+      "video_duration_seconds": 7.666666666666667,
+      "last_processed_pts_seconds": 7.6,
+      "sample_count": 8,
+      "quality_counts": {
+        "no_person": 1,
+        "ok": 4,
+        "pose_unknown": 3
+      },
+      "state_counts": {
+        "standing": 4,
+        "unknown": 4
+      },
+      "exported_csv_rows": 0,
+      "omitted_csv_samples": 8,
+      "fall_structure_frames": 0,
+      "inference_seconds": 3.901
+    },
+    "adl-07-cam0.mp4": {
+      "processed_frames": 30,
+      "decoded_frames": 180,
+      "fps": 30.0,
+      "stride": 6,
+      "video_duration_seconds": 6.0,
+      "last_processed_pts_seconds": 5.8,
+      "sample_count": 6,
+      "quality_counts": {
+        "ok": 3,
+        "pose_unknown": 3
+      },
+      "state_counts": {
+        "standing": 3,
+        "unknown": 3
+      },
+      "exported_csv_rows": 0,
+      "omitted_csv_samples": 6,
+      "fall_structure_frames": 0,
+      "inference_seconds": 3.336
+    },
+    "adl-08-cam0.mp4": {
+      "processed_frames": 30,
+      "decoded_frames": 180,
+      "fps": 30.0,
+      "stride": 6,
+      "video_duration_seconds": 6.0,
+      "last_processed_pts_seconds": 5.8,
+      "sample_count": 6,
+      "quality_counts": {
+        "no_person": 1,
+        "ok": 4,
+        "pose_unknown": 1
+      },
+      "state_counts": {
+        "standing": 4,
+        "unknown": 2
+      },
+      "exported_csv_rows": 0,
+      "omitted_csv_samples": 6,
+      "fall_structure_frames": 0,
+      "inference_seconds": 3.305
+    },
+    "adl-09-cam0.mp4": {
+      "processed_frames": 25,
+      "decoded_frames": 150,
+      "fps": 30.0,
+      "stride": 6,
+      "video_duration_seconds": 5.0,
+      "last_processed_pts_seconds": 4.8,
+      "sample_count": 5,
+      "quality_counts": {
+        "ok": 4,
+        "pose_unknown": 1
+      },
+      "state_counts": {
+        "standing": 4,
+        "unknown": 1
+      },
+      "exported_csv_rows": 0,
+      "omitted_csv_samples": 5,
+      "fall_structure_frames": 0,
+      "inference_seconds": 2.634
+    },
+    "adl-10-cam0.mp4": {
+      "processed_frames": 50,
+      "decoded_frames": 300,
+      "fps": 30.0,
+      "stride": 6,
+      "video_duration_seconds": 10.0,
+      "last_processed_pts_seconds": 9.8,
+      "sample_count": 10,
+      "quality_counts": {
+        "no_person": 1,
+        "ok": 4,
+        "pose_unknown": 2,
+        "zone_unknown": 3
+      },
+      "state_counts": {
+        "standing": 4,
+        "unknown": 6
+      },
+      "exported_csv_rows": 0,
+      "omitted_csv_samples": 10,
+      "fall_structure_frames": 1,
+      "inference_seconds": 5.353
+    },
+    "adl-11-cam0.mp4": {
+      "processed_frames": 50,
+      "decoded_frames": 300,
+      "fps": 30.0,
+      "stride": 6,
+      "video_duration_seconds": 10.0,
+      "last_processed_pts_seconds": 9.8,
+      "sample_count": 10,
+      "quality_counts": {
+        "no_person": 3,
+        "ok": 5,
+        "pose_unknown": 2
+      },
+      "state_counts": {
+        "sitting": 1,
+        "standing": 4,
+        "unknown": 5
+      },
+      "exported_csv_rows": 0,
+      "omitted_csv_samples": 10,
+      "fall_structure_frames": 4,
+      "inference_seconds": 5.331
+    },
+    "adl-21-cam0.mp4": {
+      "processed_frames": 47,
+      "decoded_frames": 280,
+      "fps": 30.0,
+      "stride": 6,
+      "video_duration_seconds": 9.333333333333334,
+      "last_processed_pts_seconds": 9.2,
+      "sample_count": 10,
+      "quality_counts": {
+        "no_person": 6,
+        "ok": 3,
+        "pose_unknown": 1
+      },
+      "state_counts": {
+        "standing": 3,
+        "unknown": 7
+      },
+      "exported_csv_rows": 0,
+      "omitted_csv_samples": 10,
+      "fall_structure_frames": 0,
+      "inference_seconds": 5.317
+    },
+    "adl-31-cam0.mp4": {
+      "processed_frames": 42,
+      "decoded_frames": 250,
+      "fps": 30.0,
+      "stride": 6,
+      "video_duration_seconds": 8.333333333333334,
+      "last_processed_pts_seconds": 8.2,
+      "sample_count": 9,
+      "quality_counts": {
+        "no_person": 3,
+        "ok": 2,
+        "pose_unknown": 4
+      },
+      "state_counts": {
+        "standing": 2,
+        "unknown": 7
+      },
+      "exported_csv_rows": 0,
+      "omitted_csv_samples": 9,
+      "fall_structure_frames": 0,
+      "inference_seconds": 4.393
+    },
+    "fall-01-cam0.mp4": {
+      "processed_frames": 27,
+      "decoded_frames": 160,
+      "fps": 30.0,
+      "stride": 6,
+      "video_duration_seconds": 5.333333333333333,
+      "last_processed_pts_seconds": 5.2,
+      "sample_count": 6,
+      "quality_counts": {
+        "no_person": 1,
+        "ok": 3,
+        "pose_unknown": 2
+      },
+      "state_counts": {
+        "standing": 3,
+        "unknown": 3
+      },
+      "exported_csv_rows": 0,
+      "omitted_csv_samples": 6,
+      "fall_structure_frames": 0,
+      "inference_seconds": 2.885
+    },
+    "fall-11-cam0.mp4": {
+      "processed_frames": 22,
+      "decoded_frames": 130,
+      "fps": 30.0,
+      "stride": 6,
+      "video_duration_seconds": 4.333333333333333,
+      "last_processed_pts_seconds": 4.2,
+      "sample_count": 5,
+      "quality_counts": {
+        "ok": 2,
+        "pose_unknown": 3
+      },
+      "state_counts": {
+        "standing": 2,
+        "unknown": 3
+      },
+      "exported_csv_rows": 0,
+      "omitted_csv_samples": 5,
+      "fall_structure_frames": 8,
+      "inference_seconds": 2.33
+    },
+    "fall-21-cam0.mp4": {
+      "processed_frames": 10,
+      "decoded_frames": 55,
+      "fps": 30.0,
+      "stride": 6,
+      "video_duration_seconds": 1.8333333333333333,
+      "last_processed_pts_seconds": 1.8,
+      "sample_count": 2,
+      "quality_counts": {
+        "ok": 2
+      },
+      "state_counts": {
+        "standing": 2
+      },
+      "exported_csv_rows": 0,
+      "omitted_csv_samples": 2,
+      "fall_structure_frames": 0,
+      "inference_seconds": 1.118
+    },
+    "fall-29-cam0.mp4": {
+      "processed_frames": 17,
+      "decoded_frames": 99,
+      "fps": 30.0,
+      "stride": 6,
+      "video_duration_seconds": 3.3,
+      "last_processed_pts_seconds": 3.2,
+      "sample_count": 4,
+      "quality_counts": {
+        "no_person": 1,
+        "ok": 2,
+        "pose_unknown": 1
+      },
+      "state_counts": {
+        "standing": 2,
+        "unknown": 2
+      },
+      "exported_csv_rows": 0,
+      "omitted_csv_samples": 4,
+      "fall_structure_frames": 0,
+      "inference_seconds": 1.962
+    }
+  },
+  "onnxruntime_version": "1.31.1",
+  "opencv_version": "5.1.0"
+}

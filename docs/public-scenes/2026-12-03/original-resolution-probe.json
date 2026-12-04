@@ -1,0 +1,44 @@
+{
+  "kind": "original_png_resolution_probe_development_only",
+  "file": "adl-07-original-153.png",
+  "sha256": "760417241be683dc07005881dbf65f5b067e52ef5577fd9c538894357d376837",
+  "archive_url": "https://fenix.ur.edu.pl/~mkepski/ds/data/adl-07-cam0-rgb.zip",
+  "archive_member": "adl-07-cam0-rgb/adl-07-cam0-rgb-153.png",
+  "shape": [
+    480,
+    640,
+    3
+  ],
+  "rows": [
+    {
+      "pose": "unknown",
+      "fall_structure": false,
+      "diagnostic_ratios": [
+        {
+          "thigh_pixels": 1.3378730445597768,
+          "thigh_shin_ratio": 0.02017763736837968,
+          "shin_torso_ratio": 1.1071400253410102,
+          "knee_drop_torso_ratio": 0.006277453160827115,
+          "confidences": [
+            0.9916828274726868,
+            0.9908844232559204,
+            0.9813861846923828,
+            0.9488407969474792
+          ]
+        },
+        {
+          "thigh_pixels": 13.821190718537657,
+          "thigh_shin_ratio": 0.2136904906478765,
+          "shin_torso_ratio": 1.0782265600091367,
+          "knee_drop_torso_ratio": -0.05882817504840929,
+          "confidences": [
+            0.991950511932373,
+            0.9904583692550659,
+            0.9795322418212891,
+            0.9442431330680847
+          ]
+        }
+      ]
+    }
+  ]
+}

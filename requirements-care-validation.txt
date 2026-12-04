@@ -1,4 +1,6 @@
 # Local simulation only. Does not replace board/CANN dependency requirements.
 numpy==1.26.4
+# CPU-only replay tests need cv2; keep GUI and board/CANN packages out of CI.
+opencv-python-headless==4.10.0.84
 fastapi==0.115.12
 httpx==0.28.1

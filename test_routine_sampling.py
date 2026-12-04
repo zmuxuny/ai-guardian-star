@@ -177,9 +177,39 @@ class SamplingTests(unittest.TestCase):
                                     (.55,.6,'unknown'),(.55,.7,'unknown')):
             self.assertEqual(classify_pose(sample(left,right)),expected,(left,right))
 
+    def test_frontal_sitting_with_collapsed_thigh_projection(self):
+        points = pose('standing')
+        # Projected knee can overlap its hip when looking at a seated person.
+        # Both full shoulder/hip/ankle chains must still agree.
+        for indices,x in (((5,11,13,15),100),((6,12,14,16),140)):
+            for index,(px,py) in zip(indices,((x,50),(x,150),(x+2,145),(x+5,250))):
+                points[index]=[px,py,.95]
+        self.assertEqual(classify_pose(self.alert(kpts=points)), 'sitting')
+        # Zero projected thigh length is valid only with the remaining chain.
+        points[13] = points[11][:]
+        self.assertEqual(classify_pose(self.alert(kpts=points)), 'sitting')
+        points[15][2] = .2
+        self.assertEqual(classify_pose(self.alert(kpts=points)), 'unknown')
+
+    def test_collapsed_projection_cannot_mix_with_side_seated_evidence(self):
+        points = pose('sitting')
+        for index,(x,y) in zip((5,11,13,15),((100,50),(100,150),(100,150),(100,250))):
+            points[index]=[x,y,.95]
+        self.assertEqual(classify_pose(self.alert(kpts=points)), 'unknown')
+
+    def test_side_seated_raised_knees_need_horizontal_thighs_and_vertical_shins(self):
+        points = pose('standing')
+        for indices,x in (((5,11,13,15),150),((6,12,14,16),190)):
+            for index,(px,py) in zip(indices,((x,60),(x,150),(x-80,110),(x-80,210))):
+                points[index]=[px,py,.95]
+        self.assertEqual(classify_pose(self.alert(kpts=points)), 'sitting')
+        # A diagonal lower leg is not the same raised-knee evidence.
+        points[15][0] += 50
+        self.assertEqual(classify_pose(self.alert(kpts=points)), 'unknown')
+
     def test_pose_algorithm_change_requires_new_database_scope(self):
         from unittest.mock import patch
-        with patch('src.routine_sampling.POSE_ALGORITHM',1):
+        with patch('src.routine_sampling.POSE_ALGORITHM',2):
             self.record(self.sampler())
         with self.assertRaisesRegex(ValueError,'configuration'):
             self.sampler().record_once()

@@ -1,0 +1,356 @@
+{
+  "kind": "deployed_om_isolated_single_frame_replay",
+  "completed": true,
+  "model_sha256": "3521835ffa0cc4d68990d37204ead5ca43b9722d8a5917ec21f28b82df9a0a87",
+  "production_source_sha256": "29f5d22167f510f1e47ebf0eab17c03d6dcef26fe7eef438cc44aa2850fa48d8",
+  "runner_sha256": "23e1969f1c5975998bc523fb68fa7a5b9e892225d1ab5f0e7d31c2df12f50c3c",
+  "manifest_sha256": "e3e0660231581b1b2e2d02eec28ca86e8d1a043537466bc21373156d941c306b",
+  "routine_source_sha256": "b7adb4caacc1eb5e0b9865181cc41480869aabe08a8604d5d8ed27ba04ab699e",
+  "clip_sha256": {
+    "adl-01-cam0.mp4": "b7b0220c8081a9a8b284174f55b7ca56e5bf9a525af1bfda0ae29c73d06016f8",
+    "adl-07-cam0.mp4": "0b346e78321c0cdfd281a19f3f4fd9cb6d61ed27f4caa1a955ac182c5b66a954",
+    "adl-11-cam0.mp4": "c798947d701b303ded1ed2b799a1423056564a71fe208639e517adc56ddfad7e",
+    "adl-02-cam0.mp4": "46d63331b14aeafc0d9cb9ddac1f44f6040a801cad7ba6eba6b930f8a3a5994a",
+    "adl-03-cam0.mp4": "44ec54c8ee227eaa4998fc5356bf8fd51a7d67d205ec44e3bfc3b4754fb3a3fa",
+    "adl-04-cam0.mp4": "2694f06b1277d9de412c3f4d57bcef03f5396866dbfdd17fcc91718083bb8ac0",
+    "adl-06-cam0.mp4": "a1022b9b4e5dbc2670ac5fbfa3854635c881f12a6a2529234fbf61a7fc635b8d",
+    "fall-01-cam0.mp4": "5fcb77e5b5a35d73ab8cda856ea58bd9e6acd7552e16fc6d22a623556bee76bc",
+    "fall-11-cam0.mp4": "d1274781ac2fb6f57d40b0337ab77573c882d06f86f5604073eb1568794382b4",
+    "adl-08-cam0.mp4": "85ae4a3c4539b1bcbb9542ae530f1c1b1ebc0c02124fa417d95f7944789dfa75",
+    "adl-09-cam0.mp4": "6a54b645ff4207cbcb22043f3ab84c22e14261e237418f2cb9ea23b1c8f39672",
+    "adl-10-cam0.mp4": "e8720d9d36f21c2e3222109b92d564ad3f1153927a9cf69dbd0eba0fcd003a23",
+    "adl-31-cam0.mp4": "fb886e065a182ac65673ae5d3e70665eaeca7efc54d66e65de5336994c9fdec9",
+    "adl-21-cam0.mp4": "aa6a682ae5dd200cbc6b70592396edeec06a6ea356cdd81eb570a0a75499f0a2",
+    "fall-21-cam0.mp4": "d64f76acc663d75dc749e82c07e018a0d1a6beae51f9de930ef35abda27e9525",
+    "fall-29-cam0.mp4": "58be35bb10fb3d7eaa505681989f0d110fe20440f139607f6f010a9aa6abfd32",
+    "adl-12-cam0.mp4": "77506f291304616dd5a1a7940ad43acbc5e1debccf675638eea3cea5d9481b42",
+    "adl-13-cam0.mp4": "80a371d2cdbf5dcf277b7aa45539da6c04b778192aba45f0873a428b4d16727a",
+    "adl-14-cam0.mp4": "d3d2f3e54b52da1d43b0445eb2f914cc1ea6922330dacb6f55ef65da3065b44e",
+    "adl-15-cam0.mp4": "202d009146a01f8cd367e89dab06866082f59f12934a72898bbe450b65d61768",
+    "adl-17-cam0.mp4": "ef2564f6680a4a2b790c67d562a77737ee005d8b0d8ab6c1ce92f83123100c93",
+    "adl-18-cam0.mp4": "38710e818ebef54609801f1af69c513d23a78a72b5793247aa3e052965fd63f6",
+    "adl-28-cam0.mp4": "cb65cc38f7f15c34e5678b91dbb48b4ec57bfb9c71e875f648aebe3788834536",
+    "adl-29-cam0.mp4": "d6fad7b0cdf5bcf0edd1a8b698f16a3787d8ad5aa1724569395438b2ff28f269"
+  },
+  "baseline": {
+    "fps": 7.6,
+    "camera_connected": true,
+    "mqtt_connected": true
+  },
+  "health": [
+    {
+      "fps": 7.5,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.5,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.5,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.5,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.4,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.4,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.4,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.4,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.4,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.4,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.4,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.4,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.5,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.5,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.5,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.5,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.4,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.4,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "mqtt_connected": true
+    },
+    {
+      "fps": 7.6,
+      "camera_connected": true,
+      "mqtt_connected": true
+    }
+  ],
+  "scope": "single-frame structure and routine sampling; no temporal alarm or face acceptance",
+  "input_contract": {
+    "dims": [
+      1,
+      3,
+      640,
+      640
+    ],
+    "dtype": 0,
+    "format": 0,
+    "bytes": 4915200,
+    "layout": "NCHW",
+    "numpy_dtype": "float32"
+  },
+  "rows": 44,
+  "groups": {
+    "seen_regression/original": {
+      "frames": 24,
+      "pred_counts": {
+        "standing": 7,
+        "sitting": 4,
+        "unknown": 13
+      },
+      "quality_counts": {
+        "ok": 11,
+        "pose_unknown": 7,
+        "no_person": 6
+      },
+      "confusion_expected_to_pred": {
+        "standing -> standing": 7,
+        "sitting -> sitting": 4,
+        "unknown -> unknown": 13
+      },
+      "exact_label_matches": 24
+    },
+    "seen_regression/blank": {
+      "frames": 2,
+      "pred_counts": {
+        "unknown": 2
+      },
+      "quality_counts": {
+        "no_person": 2
+      },
+      "confusion_expected_to_pred": {
+        "unknown -> unknown": 2
+      },
+      "exact_label_matches": 2
+    },
+    "seen_regression/mask_lower": {
+      "frames": 2,
+      "pred_counts": {
+        "unknown": 2
+      },
+      "quality_counts": {
+        "pose_unknown": 2
+      },
+      "confusion_expected_to_pred": {
+        "unknown -> unknown": 2
+      },
+      "exact_label_matches": 2
+    },
+    "seen_regression/duplicate": {
+      "frames": 2,
+      "pred_counts": {
+        "unknown": 2
+      },
+      "quality_counts": {
+        "multiple_people": 2
+      },
+      "confusion_expected_to_pred": {
+        "unknown -> unknown": 2
+      },
+      "exact_label_matches": 2
+    },
+    "fresh_holdout/original": {
+      "frames": 14,
+      "pred_counts": {
+        "standing": 10,
+        "unknown": 4
+      },
+      "quality_counts": {
+        "ok": 10,
+        "no_person": 3,
+        "pose_unknown": 1
+      },
+      "confusion_expected_to_pred": {
+        "standing -> standing": 6,
+        "unknown -> unknown": 3,
+        "unknown -> standing": 4,
+        "sitting -> unknown": 1
+      },
+      "exact_label_matches": 9
+    }
+  }
+}

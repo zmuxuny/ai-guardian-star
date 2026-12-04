@@ -1,0 +1,26 @@
+{
+  "deployed_module_sha256": "b7adb4caacc1eb5e0b9865181cc41480869aabe08a8604d5d8ed27ba04ab699e",
+  "old_scope_sample_count": 1643,
+  "new_scope": true,
+  "fps": 7.4,
+  "camera_connected": true,
+  "mqtt_connected": true,
+  "routine_sampling": {
+    "enabled": true,
+    "written": 2,
+    "write_errors": 0,
+    "export_errors": 0,
+    "last_quality": "no_frame",
+    "storage_ready": true,
+    "clock_quarantined": false,
+    "running": true,
+    "validated_states": [
+      "standing",
+      "sitting"
+    ],
+    "interval_seconds": 10,
+    "identity_policy": "single_person"
+  },
+  "care_mode": "off",
+  "service": "MainPID=29537\nNRestarts=0\nActiveState=active\n"
+}
