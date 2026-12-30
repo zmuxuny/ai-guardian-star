@@ -14,37 +14,36 @@ export class AvatarSyncService {
 
     const result = await CloudService.getInstance().downloadAvatar();
     if (!result.success) return;
-    let file: fs.File | undefined;
     try {
       const avatarDir = context.filesDir + '/avatars';
-      try { fs.mkdirSync(avatarDir); } catch (_e) {}
+      try { await fs.mkdir(avatarDir); } catch (_e) {}
       const oldPath = user.avatarPath || '';
       if (result.hasAvatar === false) {
         user.avatarPath = '';
         await DatabaseHelper.getInstance().updateUser(user);
         AppStorage.setOrCreate<string>(STORE_KEY_AVATAR, '');
         if (oldPath.startsWith(avatarDir + '/')) {
-          try { fs.unlinkSync(oldPath); } catch (_e) {}
+          try { await fs.unlink(oldPath); } catch (_e) {}
         }
         return;
       }
       if (!result.imageBase64) return;
-      const bytes = new util.Base64Helper().decodeSync(result.imageBase64);
+      const bytes: Uint8Array = await new util.Base64Helper().decode(result.imageBase64);
       const path = avatarDir + '/cloud_avatar_' + Date.now() + '.jpg';
-      file = fs.openSync(path, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE | fs.OpenMode.TRUNC);
-      fs.writeSync(file.fd, bytes.buffer);
-      fs.closeSync(file);
-      file = undefined;
+      const file: fs.File = await fs.open(path, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE | fs.OpenMode.TRUNC);
+      try {
+        await fs.write(file.fd, bytes.buffer);
+      } finally {
+        await fs.close(file);
+      }
       user.avatarPath = path;
       await DatabaseHelper.getInstance().updateUser(user);
       AppStorage.setOrCreate<string>(STORE_KEY_AVATAR, path);
       if (oldPath.startsWith(avatarDir + '/') && oldPath !== path) {
-        try { fs.unlinkSync(oldPath); } catch (_e) {}
+        try { await fs.unlink(oldPath); } catch (_e) {}
       }
     } catch (e) {
       console.warn('[AvatarSyncService]: 云端头像同步失败 ' + JSON.stringify(e));
-    } finally {
-      if (file !== undefined) { try { fs.closeSync(file); } catch (_e) {} }
     }
   }
 }

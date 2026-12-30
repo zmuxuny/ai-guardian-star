@@ -456,10 +456,10 @@ export struct Profile {
     let packer: image.ImagePacker | undefined;
     try {
       const avatarDir = context.filesDir + '/avatars';
-      try { fs.mkdirSync(avatarDir); } catch (_e) {}
+      try { await fs.mkdir(avatarDir); } catch (_e) {}
 
       // 1) fd 打开来源 URI
-      srcFile = fs.openSync(sourceUri, fs.OpenMode.READ_ONLY);
+      srcFile = await fs.open(sourceUri, fs.OpenMode.READ_ONLY);
       imageSource = image.createImageSource(srcFile.fd);
       const info = await imageSource.getImageInfo();
       pixelMap = await imageSource.createPixelMap();
@@ -485,14 +485,17 @@ export struct Profile {
 
       // 5) 写入带时间戳的新文件，删除旧文件
       const destPath = avatarDir + '/avatar_' + this.currentUser + '_' + Date.now() + '.jpg';
-      const destFile = fs.openSync(destPath, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE | fs.OpenMode.TRUNC);
-      fs.writeSync(destFile.fd, jpegBuffer);
-      fs.closeSync(destFile);
+      const destFile: fs.File = await fs.open(destPath, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE | fs.OpenMode.TRUNC);
+      try {
+        await fs.write(destFile.fd, jpegBuffer);
+      } finally {
+        await fs.close(destFile);
+      }
 
       const oldPath = this.avatarPath;
       this.avatarPath = destPath;
       if (oldPath && oldPath !== destPath) {
-        try { fs.unlinkSync(oldPath); } catch (_e) {}
+        try { await fs.unlink(oldPath); } catch (_e) {}
       }
       // 选完即存：立即落地本地 + 云端
       await this.saveAvatar(jpegBuffer);
@@ -503,7 +506,7 @@ export struct Profile {
       pixelMap?.release();
       packer?.release();
       imageSource?.release();
-      if (srcFile !== undefined) { try { fs.closeSync(srcFile); } catch (_e) {} }
+      if (srcFile !== undefined) { try { await fs.close(srcFile); } catch (_e) {} }
     }
   }
 
