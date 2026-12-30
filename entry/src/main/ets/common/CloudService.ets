@@ -404,8 +404,12 @@ export class CloudService {
       });
       expired = response.responseCode === 401;
       if (response.responseCode === 200) {
-        const file = fs.openSync(destination, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE | fs.OpenMode.TRUNC);
-        try { fs.writeSync(file.fd, response.result as ArrayBuffer); } finally { fs.closeSync(file); }
+        const file: fs.File = await fs.open(destination, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE | fs.OpenMode.TRUNC);
+        try {
+          await fs.write(file.fd, response.result as ArrayBuffer);
+        } finally {
+          await fs.close(file);
+        }
         return '';
       }
       if (!expired) return response.responseCode === 404 ? '录像已过期，请刷新列表'
